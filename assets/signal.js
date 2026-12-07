@@ -1,3 +1,19 @@
+const canvas = document.getElementById("signal");
+const context = canvas.getContext("2d");
+const root = document.documentElement;
+const carriers = [
+  { center: 0.102, width: 0.010, strength: 0.22 },
+  { center: 0.207, width: 0.019, strength: 0.53 },
+  { center: 0.295, width: 0.010, strength: 0.18 },
+  { center: 0.362, width: 0.016, strength: 0.34 },
+  { center: 0.500, width: 0.015, strength: 0.94 },
+  { center: 0.583, width: 0.008, strength: 0.23 },
+  { center: 0.678, width: 0.015, strength: 0.55 },
+  { center: 0.766, width: 0.026, strength: 0.39 },
+  { center: 0.817, width: 0.009, strength: 0.23 },
+  { center: 0.920, width: 0.013, strength: 0.33 },
+];
+
 function createNoise(seed) {
   return () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -9,152 +25,117 @@ function peak(x, center, width) {
   return Math.exp(-((x - center) ** 2) / (2 * width ** 2));
 }
 
-function grid(context, width, height, stepX, stepY, color) {
-  context.beginPath();
-  context.strokeStyle = color;
-  for (let x = stepX; x < width; x += stepX) {
-    context.moveTo(x + 0.5, 0);
-    context.lineTo(x + 0.5, height);
-  }
-  for (let y = stepY; y < height; y += stepY) {
-    context.moveTo(0, y + 0.5);
-    context.lineTo(width, y + 0.5);
-  }
-  context.stroke();
+function rgb(hexColor) {
+  const value = Number.parseInt(hexColor.slice(1), 16);
+  return [value >> 16, (value >> 8) & 255, value & 255];
 }
 
-function drawSpectrum(canvas) {
-  const context = canvas.getContext("2d");
-  const { width, height } = canvas;
-  const noise = createNoise(49);
-  const split = 207;
-  const carriers = [
-    [0.19, 0.014, 0.42],
-    [0.32, 0.023, 0.24],
-    [0.50, 0.017, 1],
-    [0.63, 0.013, 0.43],
-    [0.77, 0.023, 0.56],
-    [0.86, 0.009, 0.19],
-  ];
-
-  const background = context.createLinearGradient(0, 0, width, split);
-  background.addColorStop(0, "#1c2719");
-  background.addColorStop(1, "#101711");
-  context.fillStyle = background;
-  context.fillRect(0, 0, width, split);
-  grid(context, width, split, 37.5, 34, "#9eba7d26");
-
-  const trace = new Path2D();
-  for (let x = 0; x <= width; x++) {
-    const power = carriers.reduce((total, [center, spread, amplitude]) =>
-      total + amplitude * peak(x / width, center, spread), 0);
-    const y = 179 - power * 145 - noise() * 18 - Math.sin(x * 0.085) * 4;
-    if (x === 0) trace.moveTo(x, y);
-    else trace.lineTo(x, y);
-  }
-
-  const area = new Path2D(trace);
-  area.lineTo(width, split);
-  area.lineTo(0, split);
-  area.closePath();
-  const fill = context.createLinearGradient(0, 20, 0, split);
-  fill.addColorStop(0, "#d5fb7580");
-  fill.addColorStop(1, "#9dd35805");
-  context.fillStyle = fill;
-  context.fill(area);
-  context.strokeStyle = "#ddff86";
-  context.lineWidth = 1.15;
-  context.stroke(trace);
-
-  context.beginPath();
-  context.setLineDash([4, 5]);
-  context.moveTo(width / 2 + 0.5, 0);
-  context.lineTo(width / 2 + 0.5, split);
-  context.strokeStyle = "#e3ffac83";
-  context.stroke();
-  context.setLineDash([]);
-
+function drawWaterfall(width, height, split, background, ash, trace) {
+  const noise = createNoise(238);
   const waterfall = context.createImageData(width, height - split);
+
   for (let y = 0; y < waterfall.height; y++) {
+    const row = y / waterfall.height;
+    const columns = carriers.map(({ center, width, strength }, index) => ({
+      center: center + Math.sin(row * (6 + index) + index) * 0.004,
+      width,
+      strength: strength * (0.51 + Math.sin(row * (9 + index) + index) * 0.24),
+    }));
+
     for (let x = 0; x < width; x++) {
-      const power = carriers.reduce((total, [center, spread, amplitude], index) => {
-        const drift = Math.sin(y / (16 + index * 2) + index) * 0.007;
-        const pulse = 0.68 + Math.sin(y * 0.22 + index * 1.6) * 0.17;
-        return total + amplitude * pulse * peak(x / width, center + drift, spread);
-      }, 0);
       const grit = noise();
-      const intensity = Math.min(1, power + grit ** 3 * 0.35 + (y % 3 === 0 ? 0.08 : 0));
+      let signal = 0;
+      for (const column of columns) {
+        signal += column.strength * peak(x / width, column.center, column.width * 1.15);
+      }
+
+      const intensity = Math.min(1, signal + grit ** 3 * 0.32);
       const position = (y * width + x) * 4;
-      waterfall.data[position] = 15 + intensity ** 2 * 205;
-      waterfall.data[position + 1] = 27 + intensity * 190;
-      waterfall.data[position + 2] = 37 + intensity * 35 + grit * 11;
+      for (let channel = 0; channel < 3; channel++) {
+        const color = ash[channel] + (trace[channel] - ash[channel]) * intensity;
+        waterfall.data[position + channel] = background[channel] + (color - background[channel]) * intensity;
+      }
       waterfall.data[position + 3] = 255;
     }
   }
+
   context.putImageData(waterfall, 0, split);
-  context.fillStyle = "#b9d88b60";
-  context.fillRect(0, split, width, 1);
 }
 
-function drawRadio(canvas) {
-  const context = canvas.getContext("2d");
-  const { width, height } = canvas;
-  const background = context.createRadialGradient(400, 130, 0, 400, 130, 405);
-  background.addColorStop(0, "#344b28");
-  background.addColorStop(1, "#182019");
+function draw() {
+  const width = Math.max(1, Math.round(canvas.clientWidth));
+  const height = Math.max(2, Math.round(canvas.clientHeight));
+  canvas.width = width;
+  canvas.height = height;
+
+  const styles = getComputedStyle(root);
+  const light = root.dataset.theme === "light";
+  const background = styles.getPropertyValue(light ? "--paper" : "--midnight").trim();
+  const trace = styles.getPropertyValue(light ? "--coal" : "--phosphor").trim();
+  const amber = styles.getPropertyValue(light ? "--deep-carrier" : "--carrier").trim();
+  const ash = styles.getPropertyValue("--ash").trim();
+  const line = styles.getPropertyValue("--line");
+  const noise = createNoise(41);
+  const split = Math.round(height * 0.64);
+
   context.fillStyle = background;
   context.fillRect(0, 0, width, height);
-  grid(context, width, height, 24, 24, "#a9c79025");
+  drawWaterfall(width, height, split, rgb(background), rgb(ash), rgb(trace));
 
-  for (let row = 0; row < 17; row++) {
-    const baseline = 35 + row * 9;
-    context.beginPath();
-    for (let x = 0; x <= width; x += 2) {
-      const amplitude = 5 + peak(x, 362, 73) * 36 + peak(x, 194, 27) * 13;
-      const wave = Math.sin(x / 16 - row * 0.40) + 0.33 * Math.sin(x / 5 + row * 0.29);
-      const y = baseline + amplitude * wave * (0.50 + row / 45);
-      if (x === 0) context.moveTo(x, y);
-      else context.lineTo(x, y);
-    }
-    context.strokeStyle = `rgba(202, 244, 110, ${0.17 + row * 0.021})`;
-    context.stroke();
-  }
-}
-
-function drawMonas(canvas) {
-  const context = canvas.getContext("2d");
-  const { width, height } = canvas;
-  const noise = createNoise(83);
-  const background = context.createRadialGradient(300, 103, 0, 300, 103, 320);
-  background.addColorStop(0, "#42375c");
-  background.addColorStop(1, "#201f30");
-  context.fillStyle = background;
-  context.fillRect(0, 0, width, height);
-
-  for (let y = 11; y < height; y += 14) {
-    for (let x = 11; x < width; x += 14) {
-      context.fillStyle = `rgba(221, 201, 255, ${0.10 + noise() * 0.20})`;
-      context.fillRect(x, y, 1.4, 1.4);
-    }
-  }
-
-  context.save();
-  context.translate(width / 2, height / 2);
-  for (let orbit = 0; orbit < 11; orbit++) {
-    context.beginPath();
-    context.ellipse(0, 0, 61 + orbit * 7.7, 24 + orbit * 3.2, orbit * Math.PI / 11, 0, Math.PI * 2);
-    context.strokeStyle = `rgba(223, 199, 255, ${0.72 - orbit * 0.045})`;
-    context.stroke();
-  }
-  context.fillStyle = "#f2dbff";
-  context.shadowBlur = 15;
-  context.shadowColor = "#e6aaff";
+  context.strokeStyle = line;
   context.beginPath();
-  context.arc(0, 0, 4, 0, Math.PI * 2);
+  for (let column = 1; column < 16; column++) {
+    const x = Math.floor(column * width / 16) + 0.5;
+    context.moveTo(x, 0);
+    context.lineTo(x, split);
+  }
+  for (let row = 0; row <= 6; row++) {
+    const y = Math.floor(row * split / 6) + 0.5;
+    context.moveTo(0, y);
+    context.lineTo(width, y);
+  }
+  context.stroke();
+
+  const path = new Path2D();
+  let crest = 0;
+
+  for (let x = 0; x <= width; x++) {
+    const position = x / width;
+    const power = carriers.reduce((total, carrier) =>
+      total + peak(position, carrier.center, carrier.width) * carrier.strength, 0);
+    const floor = Math.sin(position * 37) * 0.028 + noise() * 0.14;
+    const y = split * (0.9 - power * 0.72 - floor);
+    if (x === 0) path.moveTo(x, y);
+    else path.lineTo(x, y);
+    if (x === Math.floor(width / 2)) crest = y;
+  }
+
+  const area = new Path2D(path);
+  area.lineTo(width, split);
+  area.lineTo(0, split);
+  area.closePath();
+  const fill = context.createLinearGradient(0, 0, 0, split);
+  fill.addColorStop(0, trace + "4a");
+  fill.addColorStop(1, trace + "04");
+  context.fillStyle = fill;
+  context.fill(area);
+  context.strokeStyle = trace;
+  context.stroke(path);
+
+  const center = Math.floor(width / 2) + 0.5;
+  context.strokeStyle = amber + "a8";
+  context.setLineDash([3, 5]);
+  context.beginPath();
+  context.moveTo(center, 0);
+  context.lineTo(center, height);
+  context.stroke();
+  context.setLineDash([]);
+
+  context.fillStyle = amber;
+  context.beginPath();
+  context.arc(center, crest, 3.5, 0, Math.PI * 2);
   context.fill();
-  context.restore();
 }
 
-drawSpectrum(document.getElementById("signal"));
-drawRadio(document.getElementById("sdr-art"));
-drawMonas(document.getElementById("monas-art"));
+new ResizeObserver(draw).observe(canvas);
+new MutationObserver(draw).observe(root, { attributeFilter: ["data-theme"] });

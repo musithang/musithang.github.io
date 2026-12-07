@@ -3,123 +3,43 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Tune into musithang's workshop for software-defined radio, sdrtop, and Monas.">
+  <meta name="description" content="The musithang receiver. Tune into sdrtop, Monas research, browser demos, and field notes.">
   <meta name="color-scheme" content="dark light">
-  <title>musithang / Field notes</title>
+  <title>musithang / Receiver</title>
   <link rel="icon" href="assets/favicon.png">
   <script src="assets/theme.js"></script>
   <link rel="stylesheet" href="assets/site.css">
   <script src="assets/signal.js" defer></script>
 </head>
-<body id="top">
-  <a class="skip" href="#content">Skip to content</a>
-  <div class="frame">
-    <header class="masthead">
-      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span>musithang</a>
-      <nav class="direct-nav" aria-label="Site">
-        <a href="#projects">Projects</a>
-        <a href="#research">Research</a>
-        <a href="#demos">Live demos</a>
-        <a href="#journal">Journal</a>
-      </nav>
+<body>
+  <a class="skip" href="#content">Skip to receiver</a>
+  <div class="receiver-frame">
+    <header class="receiver-masthead">
+      <a class="brand" href="./" aria-current="page"><span class="brand-mark" aria-hidden="true"></span>musithang</a>
       <div class="masthead-actions">
-        <a href="https://github.com/musithang">GitHub <span class="arrow-out" aria-hidden="true"></span></a>
+        <button id="motion" class="motion-switch" type="button" hidden><span class="motion-icon" aria-hidden="true"></span><span id="motion-label">Pause motion</span></button>
         <button class="theme-switch" type="button" hidden><span class="theme-icon" aria-hidden="true"></span><span class="theme-label">Light mode</span></button>
       </div>
     </header>
 
-    <main id="content" tabindex="-1">
-      <section class="intro" aria-labelledby="page-title">
-        <div class="intro-text">
-          <h1 id="page-title">Notes from<br>the signal path<span>.</span></h1>
-          <p>My workshop for software-defined radio, signal processing, and the tools I build around them.</p>
-        </div>
-
-        <div class="receiver" aria-labelledby="receiver-title">
-          <div class="receiver-header">
-            <h2 id="receiver-title">Tune the workshop</h2>
-            <span class="signal-kind"><span class="tuning-hint">Drag to tune</span>Simulated spectrum</span>
-          </div>
-          <div class="receiver-body">
-            <div class="scope">
-              <div class="scope-plot">
-                <canvas id="signal" aria-hidden="true"></canvas>
-                <span class="plot-cursor" aria-hidden="true"></span>
-                <span class="plot-axis" aria-hidden="true"><span>−24</span><span>0</span><span>+24 kHz</span></span>
-              </div>
-              <form class="tuner" hidden>
-                <fieldset>
-                  <legend class="visually-hidden">Workshop channel</legend>
-                  <label><input type="radio" name="channel" value="projects" data-offset="-18" checked><span class="channel"><span class="channel-name">Projects</span><span class="channel-offset">−18<span class="visually-hidden"> kHz</span></span></span></label>
-                  <label><input type="radio" name="channel" value="research" data-offset="-6"><span class="channel"><span class="channel-name">Research</span><span class="channel-offset">−06<span class="visually-hidden"> kHz</span></span></span></label>
-                  <label><input type="radio" name="channel" value="demos" data-offset="6"><span class="channel"><span class="channel-name">Live demos</span><span class="channel-offset">+06<span class="visually-hidden"> kHz</span></span></span></label>
-                  <label><input type="radio" name="channel" value="journal" data-offset="18"><span class="channel"><span class="channel-name">Journal</span><span class="channel-offset">+18<span class="visually-hidden"> kHz</span></span></span></label>
-                </fieldset>
-              </form>
-            </div>
-
-            <div class="receiver-readout" hidden>
-              <div class="readout-state"><span class="status-dot" aria-hidden="true"></span>Tuned offset</div>
-              <div class="readout-frequency" aria-hidden="true"><span id="frequency">−18</span><span class="frequency-unit">kHz</span></div>
-              <div class="channel-detail" aria-live="polite">
-                <h3 id="channel-title">Projects</h3>
-                <p id="channel-description">sdrtop and the Monas engine beneath it.</p>
-              </div>
-              <a class="readout-link" id="channel-link" href="#projects"><span>Open projects</span><span aria-hidden="true">↓</span></a>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <div class="band-log">
-        <section id="projects" class="band" aria-labelledby="projects-title" tabindex="-1">
-          <div class="band-heading"><span class="band-offset" aria-hidden="true">−18 kHz</span><h2 id="projects-title">Projects</h2></div>
-          <div class="band-content projects">
-            <article class="project">
-              <h3>sdrtop</h3>
-              <p>Spectrum, waterfall, and measurements for software-defined radios from the terminal.</p>
-              <a class="inline-link" href="https://github.com/musithang/sdrtop">sdrtop source <span class="arrow-out" aria-hidden="true"></span></a>
-            </article>
-            <article class="project">
-              <h3>Monas</h3>
-              <p>The engine behind sdrtop and monasd. It manages the radio, its workers, and their state.</p>
-              <a class="inline-link" href="https://github.com/musithang/sdrtop/tree/main/crates/monas">Monas source <span class="arrow-out" aria-hidden="true"></span></a>
-            </article>
-          </div>
-        </section>
-
-        <section id="research" class="band" aria-labelledby="research-title" tabindex="-1">
-          <div class="band-heading"><span class="band-offset" aria-hidden="true">−06 kHz</span><h2 id="research-title">Monas Research</h2></div>
-          <div class="band-content">
-            <p>Experiments, measurements, and the methods behind them.</p>
-            <p class="note-status">Notes forthcoming</p>
-          </div>
-        </section>
-
-        <section id="demos" class="band" aria-labelledby="demos-title" tabindex="-1">
-          <div class="band-heading"><span class="band-offset" aria-hidden="true">+06 kHz</span><h2 id="demos-title">Live demos</h2></div>
-          <div class="band-content">
-            <p>Signal-processing experiments anyone will be able to run in a browser.</p>
-            <p class="note-status">First demo forthcoming</p>
-          </div>
-        </section>
-
-        <section id="journal" class="band" aria-labelledby="journal-title" tabindex="-1">
-          <div class="band-heading"><span class="band-offset" aria-hidden="true">+18 kHz</span><h2 id="journal-title">Journal</h2></div>
-          <div class="band-content">
-            <a class="journal-entry" href="blog/field-notes-begin/">
-              <div><time datetime="2026-12-07">2026-12-07</time><h3>Field notes begin</h3><p>A home for sdrtop, Monas, and the experiments around them.</p></div>
-              <span class="arrow-out" aria-hidden="true"></span>
-            </a>
-          </div>
-        </section>
+    <main id="content" class="receiver" tabindex="-1">
+      <h1 class="visually-hidden">musithang receiver</h1>
+      <div class="receiver-header">
+        <span class="signal-kind">Simulated spectrum</span>
+        <a id="open-station" class="open-station" href="projects/" hidden><span>Open projects</span><span class="arrow-out" aria-hidden="true"></span></a>
       </div>
+      <div class="scope" id="scope">
+        <canvas id="signal" aria-hidden="true"></canvas>
+        <span class="plot-cursor" aria-hidden="true"><span id="offset">−18 kHz</span></span>
+        <span class="plot-axis" aria-hidden="true"><span>−24 kHz</span><span>0</span><span>+24 kHz</span></span>
+      </div>
+      <nav class="station-list" aria-label="Receiver channels">
+        <a data-offset="-18" id="projects" href="projects/"><span>Projects</span><span class="station-offset">−18 kHz</span></a>
+        <a data-offset="-6" id="research" href="research/"><span>Research</span><span class="station-offset">−06 kHz</span></a>
+        <a data-offset="6" id="demos" href="demos/"><span>Live demos</span><span class="station-offset">+06 kHz</span></a>
+        <a data-offset="18" id="journal" href="blog/"><span>Journal</span><span class="station-offset">+18 kHz</span></a>
+      </nav>
     </main>
-
-    <footer class="footer">
-      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span>musithang</a>
-      <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
-    </footer>
   </div>
 </body>
 </html>

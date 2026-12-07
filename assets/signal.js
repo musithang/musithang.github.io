@@ -1,48 +1,38 @@
+const root = document.documentElement;
+const scope = document.getElementById("scope");
 const canvas = document.getElementById("signal");
 const context = canvas.getContext("2d");
-const root = document.documentElement;
-const scope = document.querySelector(".scope");
-const tuner = document.querySelector(".tuner");
-const radios = [...tuner.querySelectorAll("input")];
-const readout = document.querySelector(".receiver-readout");
-const frequency = document.getElementById("frequency");
-const title = document.getElementById("channel-title");
-const description = document.getElementById("channel-description");
-const link = document.getElementById("channel-link");
-let cursorPeaks;
-
-const descriptions = {
-  projects: "sdrtop and the Monas engine beneath it.",
-  research: "Measurements and methods from Monas.",
-  demos: "Browser experiments in development.",
-  journal: "Notes from the development bench.",
-};
-
-// All positions are fractions of the simulated 48 kHz bandwidth.
+const stations = [...document.querySelectorAll(".station-list a")];
+const openStation = document.getElementById("open-station");
+const offsetReadout = document.getElementById("offset");
+const motionButton = document.getElementById("motion");
+const motionLabel = document.getElementById("motion-label");
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const waterfall = document.createElement("canvas");
+const waterfallContext = waterfall.getContext("2d");
+const axisHeight = 25;
+const frameInterval = 48;
 const signals = [
-  { center: .105, width: .006, amplitude: .32 },
-  { center: .125, width: .012, amplitude: .72 },
-  { center: .155, width: .008, amplitude: .27 },
-  { center: .349, width: .014, amplitude: .31 },
-  { center: .375, width: .007, amplitude: .90 },
-  { center: .402, width: .014, amplitude: .31 },
-  { center: .590, width: .010, amplitude: .34 },
-  { center: .625, width: .023, amplitude: .67 },
-  { center: .660, width: .010, amplitude: .29 },
-  { center: .860, width: .006, amplitude: .32 },
-  { center: .875, width: .010, amplitude: .81 },
-  { center: .904, width: .011, amplitude: .37 },
+  [.105, .006, .32], [.125, .012, .72], [.155, .008, .27],
+  [.349, .014, .31], [.375, .007, .90], [.402, .014, .31],
+  [.590, .010, .34], [.625, .023, .67], [.660, .010, .29],
+  [.860, .006, .32], [.875, .010, .81], [.904, .011, .37],
 ];
 
-function createNoise(seed) {
-  return () => {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    return seed / 4294967296;
-  };
-}
+let selectedIndex = 0;
+let motionChoice;
+let frame;
+let lastFrame = 0;
+let time = 0;
+let band;
+let palette;
+let split;
+let row;
+let seed = 41;
 
-function peak(x, center, width) {
-  return Math.exp(-((x - center) ** 2) / (2 * width ** 2));
+function noise() {
+  seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+  return seed / 4294967296;
 }
 
 function rgb(hexColor) {
@@ -50,162 +40,205 @@ function rgb(hexColor) {
   return [value >> 16, (value >> 8) & 255, value & 255];
 }
 
-function radioPosition(radio) {
-  return (Number(radio.dataset.offset) + 24) / 48;
-}
-
-function formatOffset(offset) {
-  const value = Number(offset);
-  return (value < 0 ? "−" : "+") + String(Math.abs(value)).padStart(2, "0");
-}
-
-function updateReadout(radio) {
-  const channelTitle = radio.parentElement.querySelector(".channel-name").textContent;
-  frequency.textContent = formatOffset(radio.dataset.offset);
-  title.textContent = channelTitle;
-  description.textContent = descriptions[radio.value];
-  link.href = "#" + radio.value;
-  link.firstElementChild.textContent = "Open " + channelTitle.toLowerCase();
-  updateCursor(radio);
-}
-
-function updateCursor(radio) {
-  scope.style.setProperty("--cursor-left", radioPosition(radio) * 100 + "%");
-  const peak = cursorPeaks?.get(radio);
-  if (peak !== undefined) scope.style.setProperty("--cursor-peak", peak + "%");
-}
-
-function drawWaterfall(width, height, split, background, ash, trace) {
-  const noise = createNoise(238);
-  const waterfall = context.createImageData(width, height - split - 20);
-  const strengths = signals.map(signal =>
-    Float32Array.from({ length: width }, (_, x) => signal.amplitude * peak(x / width, signal.center, signal.width * .86))
+function positions(width) {
+  return signals.map(([center, spread, amplitude]) =>
+    Float32Array.from({ length: width }, (_, x) => {
+      const distance = (x / width - center) / spread;
+      return amplitude * Math.exp(-.5 * distance ** 2);
+    })
   );
+}
 
-  for (let y = 0; y < waterfall.height; y++) {
-    const row = y / waterfall.height;
-    const pulse = signals.map((_, index) =>
-      .43 + Math.sin(row * (11 + (index % 4) * 5) + index) * .19 + Math.cos(row * 41 - index) * .12
-    );
-    for (let x = 0; x < width; x++) {
-      let signal = 0;
-      for (let index = 0; index < strengths.length; index++) {
-        signal += strengths[index][x] * pulse[index];
-      }
-      const grit = noise();
-      const intensity = Math.min(1, signal + grit ** 4 * .37 + (y % 4 === 0 ? .035 : 0));
-      const position = (y * width + x) * 4;
-      for (let channel = 0; channel < 3; channel++) {
-        const color = ash[channel] + (trace[channel] - ash[channel]) * intensity;
-        waterfall.data[position + channel] = background[channel] + (color - background[channel]) * intensity;
-      }
-      waterfall.data[position + 3] = 255;
+function addWaterfallRow(y, at) {
+  const pulse = signals.map((_, index) =>
+    .49 + Math.sin(at * (1.3 + .26 * (index % 4)) + index) * .19 + Math.cos(at * 5 - index) * .11
+  );
+  for (let x = 0; x < row.width; x++) {
+    let signal = 0;
+    for (let index = 0; index < band.length; index++) signal += band[index][x] * pulse[index];
+    const power = Math.min(1, signal + noise() ** 3 * .28);
+    for (let channel = 0; channel < 3; channel++) {
+      const background = palette.waterfallBackground[channel];
+      const color = palette.ash[channel] + (palette.foreground[channel] - palette.ash[channel]) * power;
+      row.data[x * 4 + channel] = background + (color - background) * power;
     }
+    row.data[x * 4 + 3] = 255;
   }
-
-  context.putImageData(waterfall, 0, split);
+  waterfallContext.putImageData(row, 0, y);
 }
 
 function draw() {
-  const width = Math.round(canvas.clientWidth);
-  const height = Math.round(canvas.clientHeight);
-  if (width === 0 || height < 75) return;
+  if (!band) return;
+  const { width, height } = canvas;
+  context.fillStyle = palette.background;
+  context.fillRect(0, 0, width, height);
+  context.drawImage(waterfall, 0, split);
+  context.beginPath();
+  for (let column = 1; column < 16; column++) {
+    const x = Math.floor(column * width / 16) + .5;
+    context.moveTo(x, 0);
+    context.lineTo(x, split);
+  }
+  for (let rowIndex = 1; rowIndex <= 6; rowIndex++) {
+    const y = Math.floor(rowIndex * split / 6) + .5;
+    context.moveTo(0, y);
+    context.lineTo(width, y);
+  }
+  context.strokeStyle = palette.grid;
+  context.stroke();
+
+  const path = new Path2D();
+  const levels = signals.map((_, index) => .87 + Math.sin(time * (1.5 + .21 * (index % 4)) + index) * .12);
+  const channelX = Math.floor(width * (selectedIndex + .5) / stations.length);
+  let crest;
+  for (let x = 0; x < width; x++) {
+    let power = 0;
+    for (let index = 0; index < band.length; index++) power += band[index][x] * levels[index];
+    const floor = Math.sin(x / width * 75 + time * 1.8) * .021 + noise() * .095;
+    const y = split * (.88 - power * .74 - floor);
+    if (x === 0) path.moveTo(x, y);
+    else path.lineTo(x, y);
+    if (x === channelX) crest = y;
+  }
+  const area = new Path2D(path);
+  area.lineTo(width - 1, split);
+  area.lineTo(0, split);
+  area.closePath();
+  context.fillStyle = palette.fill;
+  context.fill(area);
+  context.strokeStyle = palette.trace;
+  context.stroke(path);
+  scope.style.setProperty("--cursor-peak", crest / (height - axisHeight) * 100 + "%");
+}
+
+function resetPlot() {
+  const width = Math.min(1440, Math.round(scope.clientWidth));
+  const height = Math.min(1400, Math.round(scope.clientHeight));
+  if (width < 2 || height < 90) return;
   canvas.width = width;
   canvas.height = height;
+  split = Math.round((height - axisHeight) * .66);
+  waterfall.width = width;
+  waterfall.height = height - split - axisHeight;
+  band = positions(width);
+  row = waterfallContext.createImageData(width, 1);
 
   const styles = getComputedStyle(root);
   const light = root.dataset.theme === "light";
   const background = styles.getPropertyValue(light ? "--paper" : "--midnight").trim();
   const trace = styles.getPropertyValue(light ? "--coal" : "--phosphor").trim();
-  const ash = styles.getPropertyValue("--ash").trim();
-  const line = styles.getPropertyValue("--line");
-  const noise = createNoise(41);
-  const split = Math.round(height * .61);
-  const columns = 16;
-
-  context.fillStyle = background;
-  context.fillRect(0, 0, width, height);
-  drawWaterfall(width, height, split, rgb(background), rgb(ash), rgb(trace));
-
-  context.strokeStyle = line;
-  context.beginPath();
-  for (let column = 1; column < columns; column++) {
-    const x = Math.floor(column * width / columns) + .5;
-    context.moveTo(x, 0);
-    context.lineTo(x, split);
-  }
-  for (let row = 1; row <= 5; row++) {
-    const y = Math.floor(row * split / 5) + .5;
-    context.moveTo(0, y);
-    context.lineTo(width, y);
-  }
-  context.stroke();
-
-  const path = new Path2D();
-  const samples = [];
-  for (let x = 0; x <= width; x++) {
-    const position = x / width;
-    const power = signals.reduce((total, signal) =>
-      total + peak(position, signal.center, signal.width) * signal.amplitude, 0);
-    const floor = Math.sin(position * 57) * .025 + noise() * .14;
-    const y = split * (.9 - power * .72 - floor);
-    samples.push(y);
-    if (x === 0) path.moveTo(x, y);
-    else path.lineTo(x, y);
-  }
-
-  const area = new Path2D(path);
-  area.lineTo(width, split);
-  area.lineTo(0, split);
-  area.closePath();
   const fill = context.createLinearGradient(0, 0, 0, split);
-  fill.addColorStop(0, trace + "56");
-  fill.addColorStop(1, trace + "06");
-  context.fillStyle = fill;
-  context.fill(area);
-  context.strokeStyle = trace;
-  context.stroke(path);
-
-  cursorPeaks = new Map(radios.map(radio => [
-    radio,
-    samples[Math.floor(radioPosition(radio) * width)] / (height - 20) * 100,
-  ]));
-  updateCursor(radios.find(radio => radio.checked));
+  fill.addColorStop(0, trace + "49");
+  fill.addColorStop(1, trace + "05");
+  palette = {
+    background, trace, fill,
+    grid: styles.getPropertyValue("--line"),
+    waterfallBackground: rgb(background),
+    ash: rgb(styles.getPropertyValue("--ash").trim()),
+    foreground: rgb(trace),
+  };
+  for (let y = 0; y < waterfall.height; y++) addWaterfallRow(y, time - y * .065);
+  draw();
 }
 
-function tune(radio) {
-  radio.checked = true;
-  updateReadout(radio);
+function animate(timestamp) {
+  if (band && timestamp - lastFrame >= frameInterval) {
+    lastFrame = timestamp;
+    time += .065;
+    waterfallContext.drawImage(waterfall, 0, 1);
+    addWaterfallRow(0, time);
+    draw();
+  }
+  frame = requestAnimationFrame(animate);
 }
 
-function tuneFromLocation() {
-  const matchingChannel = radios.find(radio => "#" + radio.value === location.hash);
-  if (matchingChannel) tune(matchingChannel);
+function updateMotion() {
+  const paused = motionChoice ?? reducedMotion.matches;
+  motionButton.toggleAttribute("data-paused", paused);
+  motionLabel.textContent = paused ? "Play motion" : "Pause motion";
+  if (paused || document.hidden) {
+    cancelAnimationFrame(frame);
+    frame = undefined;
+  } else if (frame === undefined) {
+    frame = requestAnimationFrame(animate);
+  }
+}
+
+function tune(index) {
+  selectedIndex = Math.max(0, Math.min(stations.length - 1, index));
+  const station = stations[selectedIndex];
+  const label = station.firstElementChild.textContent;
+  const offset = station.lastElementChild.textContent;
+  stations.forEach((item, stationIndex) => item.toggleAttribute("data-tuned", stationIndex === selectedIndex));
+  scope.setAttribute("aria-valuenow", station.dataset.offset);
+  scope.setAttribute("aria-valuetext", label + ", " + offset);
+  scope.style.setProperty("--cursor-left", (selectedIndex + .5) / stations.length * 100 + "%");
+  offsetReadout.textContent = offset;
+  openStation.href = station.href;
+  openStation.firstElementChild.textContent = "Open " + label.toLowerCase();
+  draw();
 }
 
 function tuneAtPointer(event) {
-  const bounds = canvas.getBoundingClientRect();
+  const bounds = scope.getBoundingClientRect();
   const position = (event.clientX - bounds.left) / bounds.width;
-  const index = Math.max(0, Math.min(radios.length - 1, Math.floor(position * radios.length)));
-  if (!radios[index].checked) tune(radios[index]);
+  const next = Math.max(0, Math.min(stations.length - 1, Math.floor(position * stations.length)));
+  if (next !== selectedIndex) tune(next);
 }
 
-if (context) {
-  tuner.hidden = false;
-  readout.hidden = false;
+function redirectOldSection() {
+  const target = stations.find(station => "#" + station.id === location.hash);
+  if (!target) return false;
+  location.replace(target.href);
+  return true;
+}
+
+if (!redirectOldSection() && context && waterfallContext) {
   scope.dataset.tunable = "";
-  updateReadout(radios.find(radio => radio.checked));
-  tuneFromLocation();
-  new ResizeObserver(draw).observe(canvas);
-  new MutationObserver(draw).observe(root, { attributeFilter: ["data-theme"] });
-  tuner.addEventListener("change", event => tune(event.target));
-  window.addEventListener("hashchange", tuneFromLocation);
-  canvas.addEventListener("pointerdown", event => {
+  scope.tabIndex = 0;
+  scope.setAttribute("role", "slider");
+  scope.setAttribute("aria-label", "Receiver tuning. Use arrow keys to tune, Enter to open");
+  scope.setAttribute("aria-valuemin", stations[0].dataset.offset);
+  scope.setAttribute("aria-valuemax", stations[stations.length - 1].dataset.offset);
+  openStation.hidden = false;
+  motionButton.hidden = false;
+
+  tune(0);
+  resetPlot();
+  updateMotion();
+
+  new ResizeObserver(resetPlot).observe(scope);
+  new MutationObserver(resetPlot).observe(root, { attributeFilter: ["data-theme"] });
+  reducedMotion.addEventListener("change", updateMotion);
+  document.addEventListener("visibilitychange", updateMotion);
+  window.addEventListener("hashchange", redirectOldSection);
+  motionButton.addEventListener("click", () => {
+    motionChoice = !(motionChoice ?? reducedMotion.matches);
+    updateMotion();
+  });
+  scope.addEventListener("pointerdown", event => {
     if (!event.isPrimary || event.button !== 0) return;
-    canvas.setPointerCapture(event.pointerId);
+    scope.setPointerCapture(event.pointerId);
     tuneAtPointer(event);
   });
-  canvas.addEventListener("pointermove", event => {
-    if (canvas.hasPointerCapture(event.pointerId)) tuneAtPointer(event);
+  scope.addEventListener("pointermove", event => {
+    if (scope.hasPointerCapture(event.pointerId)) tuneAtPointer(event);
+  });
+  scope.addEventListener("keydown", event => {
+    const destinations = {
+      ArrowLeft: selectedIndex - 1,
+      ArrowDown: selectedIndex - 1,
+      ArrowRight: selectedIndex + 1,
+      ArrowUp: selectedIndex + 1,
+      Home: 0,
+      End: stations.length - 1,
+    };
+    if (Object.hasOwn(destinations, event.key)) {
+      event.preventDefault();
+      tune(destinations[event.key]);
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      location.assign(stations[selectedIndex].href);
+    }
   });
 }

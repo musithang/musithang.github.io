@@ -245,16 +245,45 @@
   .paper-sources { grid-row: 3; }
 }
 
-.quartz-intro > p:first-child { color: var(--muted); line-height: 1.65; font-size: 15px; }
-.quartz-conversion {
+.quartz-story {
   display: grid;
-  gap: 5px;
-  margin-top: 21px;
-  padding: 9px 0 2px 15px;
-  border-left: 1px solid var(--accent);
+  grid-template-columns: minmax(0, 1fr) minmax(300px, .70fr);
+  gap: clamp(24px, 5vw, 75px);
+  align-items: center;
+  margin-bottom: clamp(28px, 4vw, 64px);
 }
-.quartz-conversion strong { font-size: clamp(26px, 3.8vw, 46px); line-height: 1; font-weight: 500; letter-spacing: -.08em; }
-.quartz-conversion span { color: var(--muted); font-size: 12px; }
+.quartz-story h1 { font-size: clamp(42px, 7.2vw, 104px); margin-block: 12px 19px; }
+.quartz-story-copy > p:not(.research-series) {
+  max-width: 62ch;
+  color: var(--muted);
+  font-size: clamp(14px, 1.33vw, 17px);
+  line-height: 1.65;
+}
+.quartz-story-copy .research-action { margin-top: 15px; }
+.quartz-diagram {
+  min-width: 0;
+  margin: 0;
+  padding: clamp(14px, 2.2vw, 26px);
+  border: 1px solid var(--rule);
+  background: var(--surface);
+}
+.quartz-diagram figcaption { font-size: 13px; font-weight: 500; margin-bottom: 12px; }
+.quartz-diagram table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: clamp(10px, 1.05vw, 13px); }
+.quartz-diagram tr > * { padding: 9px 5px; border-bottom: 1px solid var(--rule); text-align: left; }
+.quartz-diagram th { font-weight: 400; color: var(--muted); }
+.quartz-diagram tr > :first-child { padding-left: 0; width: 36%; }
+.quartz-crystal {
+  display: block;
+  padding: 5px 8px;
+  border-left: 2px solid var(--accent);
+  background: var(--bg);
+}
+.quartz-diagram p { margin-top: 12px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+
+@media (max-width: 780px) {
+  .quartz-story { grid-template-columns: minmax(0, 1fr); }
+}
+
 .quartz-chart { display: grid; background: var(--bg); }
 .quartz-chart-label {
   display: flex;
@@ -288,5 +317,4 @@
 @media (max-width: 480px) {
   .quartz-controls { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; }
   .quartz-controls label { grid-column: 1 / -1; }
-  .quartz-conversion { margin-top: 14px; }
 }

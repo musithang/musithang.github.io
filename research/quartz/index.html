@@ -3,7 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A Bluetooth Low Energy experiment in carrier offset, quartz tolerance, and receiver calibration.">
+  <meta name="description" content="A Bluetooth LE address can change while the quartz in the radio stays the same. Explore what a frequency offset can reveal and why similar readings are ambiguous.">
+  <meta property="og:title" content="New address. Same quartz?">
+  <meta property="og:description" content="What can a radio signal reveal when its Bluetooth address changes? Explore the oscillator offsets behind the privacy question.">
   <meta name="color-scheme" content="dark light">
   <title>The flaw in the quartz / musithang</title>
   <link rel="icon" type="image/svg+xml" href="../../assets/monas-mark.svg">
@@ -33,23 +35,38 @@
         <a href="../ionosphere/">Ionosphere</a>
         <a href="./" aria-current="page">Bluetooth quartz</a>
       </nav>
-      <header class="research-heading paper-heading">
-        <div>
-          <p class="research-series">Monas Research · Bluetooth Low Energy</p>
-          <h1>The flaw in <br>the quartz<span>.</span></h1>
+      <header class="quartz-story">
+        <div class="quartz-story-copy">
+          <p class="research-series">Monas Research · The flaw in the quartz</p>
+          <h1>New address. <br>Same quartz<span>?</span></h1>
+          <p>Bluetooth LE devices can rotate their broadcast addresses for privacy. The quartz crystal that sets the radio’s frequency stays in the device, and its small frequency offset can persist across that change.</p>
+          <a class="research-action" href="#calibration">Explore the measurements <span aria-hidden="true">↓</span></a>
         </div>
-        <div class="quartz-intro">
-          <p>Two radios can agree on the channel and still transmit at slightly different frequencies.</p>
-          <p class="quartz-conversion"><strong>1 ppm</strong><span>= 2.44 kHz at 2.44 GHz</span></p>
-        </div>
+
+        <figure class="quartz-diagram">
+          <figcaption>Illustration · One radio before and after an address change</figcaption>
+          <table>
+            <thead>
+              <tr><td></td><th scope="col">Before</th><th scope="col">After</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Digital label</th><td>Old address</td><td>New address</td></tr>
+              <tr>
+                <th scope="row">Radio hardware</th>
+                <td colspan="2"><span class="quartz-crystal">Same quartz crystal</span></td>
+              </tr>
+            </tbody>
+          </table>
+          <p>The frequency offset can provide a clue. Different radios can have similar offsets.</p>
+        </figure>
       </header>
 
       <div class="paper-finding">
-        <strong>What this capture shows</strong>
-        <p>In one snapshot of 35 readings, 23 fell in the two bins from −4 up to 0 ppm. One reading was below −40 ppm. The receiver had no external frequency reference, so these offsets reflect the full measurement chain.</p>
+        <strong>How much overlap is there?</strong>
+        <p>In one snapshot of 35 Bluetooth LE carrier readings, 23 fell in just two bins from −4 up to 0 ppm. Those counts describe the spread of measured offsets. A shared bin can contain readings from different radios.</p>
       </div>
       <nav class="paper-nav" aria-label="Experiment contents">
-        <a href="#calibration">Try the calibration</a>
+        <a href="#calibration">See the distribution</a>
         <a href="#method">How it works</a>
         <a href="#reproduce">Reproduce it</a>
       </nav>
@@ -101,12 +118,14 @@
       <div class="paper-body">
         <section id="method" aria-labelledby="quartz-method">
           <h2 id="quartz-method">How it works</h2>
+          <h3>Why the address change matters</h3>
+          <p>Bluetooth LE address rotation limits how long the same broadcast address can be used as a label. A physical measurement comes from a different layer. An offset may persist, overlap with another radio’s offset, or move as conditions change. That ambiguity is central to the experiment.</p>
           <h3>A quartz crystal is the radio’s reference</h3>
           <p>A Bluetooth LE radio uses a reference oscillator to set its carrier. Manufacturing tolerance, temperature, and the radio itself can shift that reference. The offset in ppm is the measured frequency minus nominal, divided by nominal and multiplied by one million. A reading of −4 ppm means the measured carrier was approximately 9.76 kHz below nominal when expressed at 2.44 GHz.</p>
           <h3>Subtracting a shared error</h3>
           <p>Here, receiver bias means an additive error in the reported offset. To model a receiver that reads 2 ppm high, subtract 2 ppm from every reading. The observed median of −0.85 ppm becomes −2.85 ppm. This is a sensitivity check. The snapshot alone cannot tell us the actual bias.</p>
           <h3>What counts as evidence?</h3>
-          <p>Each bar counts readings in a 2 ppm interval. The heights show this snapshot, and depend on which signals the receiver heard well enough to measure. The visible spread describes the sample. It cannot establish the true transmitter error or explain the outlier without a calibrated reference and a repeat measurement.</p>
+          <p>Each bar counts readings in a 2 ppm interval. The heights show this snapshot, and depend on which signals the receiver heard well enough to measure. The visible spread describes the sample. A calibrated reference and repeated measurements would be needed to separate transmitter error from receiver error or explain the outlier.</p>
         </section>
 
         <aside class="paper-sources" aria-labelledby="quartz-sources">

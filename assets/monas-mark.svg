@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 17 52 38">
+  <!-- Ring and signal arcs from sdrtop/research/enf/mark.svg. -->
+  <style>
+    .ring { stroke: #e6e2d6; }
+    .carrier { fill: #ffb547; }
+    @media (prefers-color-scheme: light) {
+      .ring { stroke: #141513; }
+      .carrier { fill: #b86a00; }
+    }
+  </style>
+  <g fill="none" stroke-width="3.2" stroke-linecap="square">
+    <circle class="ring" cx="30" cy="36" r="11"/>
+    <path class="ring" d="M43.790 25.226 A17.5 17.5 0 0 1 43.790 46.774 M16.210 46.774 A17.5 17.5 0 0 1 16.210 25.226"/>
+    <path stroke="#6b7068" d="M48.518 21.532 A23.5 23.5 0 0 1 48.518 50.468 M11.482 50.468 A23.5 23.5 0 0 1 11.482 21.532"/>
+  </g>
+  <circle class="carrier" cx="30" cy="36" r="2.8"/>
+</svg>

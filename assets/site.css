@@ -70,9 +70,7 @@ button, input { font: inherit; }
 .masthead, .footer { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 .masthead { min-height: 72px; border-bottom: 1px solid var(--rule); }
 .brand { display: inline-flex; gap: 10px; align-items: center; text-decoration: none; font-size: 19px; font-weight: 500; letter-spacing: -.075em; }
-.brand-mark { width: 23px; height: 23px; flex: none; position: relative; border-inline: 1px solid currentColor; border-radius: 50%; display: grid; place-items: center; }
-.brand-mark::before { content: ""; width: 13px; height: 13px; border-inline: 1px solid currentColor; border-radius: 50%; }
-.brand-mark::after { content: ""; position: absolute; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+.brand-mark { width: 25px; aspect-ratio: 52 / 38; flex: none; background: url("monas-mark.svg") center / contain no-repeat; }
 .masthead-actions, .direct-nav { display: flex; align-items: center; gap: clamp(12px, 2.4vw, 32px); }
 .direct-nav a, .footer a:not(.brand) { text-decoration: none; font-size: 12px; color: var(--muted); }
 .direct-nav a:hover, .footer a:hover { color: var(--text); }
@@ -248,8 +246,7 @@ h2 { font-size: clamp(20px, 2.5vw, 31px); font-weight: 500; letter-spacing: -.07
 
 @media (max-width: 450px) {
   .brand { gap: 6px; font-size: 15px; }
-  .brand-mark { width: 18px; height: 18px; }
-  .brand-mark::before { width: 10px; height: 10px; }
+  .brand-mark { width: 19px; }
   .masthead-actions { gap: 6px; }
   :is(.theme-switch, .motion-switch) { gap: 4px; padding-inline: 6px; font-size: 10px; }
   .receiver { --chart-gutter: 35px; --chart-right: 8px; }

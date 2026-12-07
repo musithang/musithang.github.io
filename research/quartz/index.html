@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A Bluetooth Low Energy experiment in carrier offset, quartz tolerance, and receiver calibration.">
+  <meta name="color-scheme" content="dark light">
+  <title>The flaw in the quartz / musithang</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/monas-mark.svg">
+  <script src="../../assets/theme.js"></script>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/research.css">
+  <script type="module" src="../../assets/quartz.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <div class="frame">
+    <header class="masthead">
+      <a class="brand" href="../../"><span class="brand-mark" aria-hidden="true"></span>musithang</a>
+      <nav class="direct-nav" aria-label="Site">
+        <a href="../../projects/">Projects</a>
+        <a href="../../research/" aria-current="location">Research</a>
+        <a href="../../demos/">Live demos</a>
+        <a href="../../blog/">Journal</a>
+      </nav>
+      <div class="masthead-actions">
+        <button class="theme-switch" type="button" hidden><span class="theme-icon" aria-hidden="true"></span><span class="theme-label">Light mode</span></button>
+      </div>
+    </header>
+    <main id="content" class="research-page quartz-page" tabindex="-1">
+      <header class="research-heading paper-heading">
+        <div>
+          <a class="channel-back" href="../">← Research</a>
+          <p class="research-series">Monas Research · Bluetooth Low Energy</p>
+          <h1>The flaw in <br>the quartz<span>.</span></h1>
+        </div>
+        <div class="quartz-intro">
+          <p>Two radios can agree on the channel and still transmit at slightly different frequencies.</p>
+          <p class="quartz-conversion"><strong>1 ppm</strong><span>= 2.44 kHz at 2.44 GHz</span></p>
+        </div>
+      </header>
+
+      <div class="paper-finding">
+        <strong>What this capture shows</strong>
+        <p>In one snapshot of 35 readings, 23 fell in the two bins from −4 up to 0 ppm. One reading was below −40 ppm. The receiver had no external frequency reference, so these offsets reflect the full measurement chain.</p>
+      </div>
+      <nav class="paper-nav" aria-label="Experiment contents">
+        <a href="#calibration">Try the calibration</a>
+        <a href="#method">How it works</a>
+        <a href="#reproduce">Reproduce it</a>
+      </nav>
+
+      <section id="calibration" class="paper-explorer" aria-label="Explore the offset distribution">
+        <figure class="walkthrough quartz-figure" data-quartz aria-labelledby="quartz-chart-title">
+          <header class="plot-heading">
+            <div>
+              <h2 id="quartz-chart-title">Carrier offset distribution</h2>
+              <p>Recorded snapshot · HackRF One · no external frequency reference</p>
+            </div>
+            <div class="plot-mode" data-quartz-control hidden>
+              <label for="quartz-extent">View</label>
+              <select id="quartz-extent" data-quartz-extent>
+                <option value="detail">Detail</option>
+                <option value="full">Full range</option>
+              </select>
+            </div>
+          </header>
+          <div class="quartz-chart" aria-hidden="true" hidden>
+            <div class="quartz-chart-label"><span>Observed</span><span>Count per 2 ppm bin</span></div>
+            <canvas data-observed></canvas>
+            <div class="quartz-chart-label"><span><i></i>After assumed correction</span><span>Carrier offset (ppm)</span></div>
+            <canvas data-corrected></canvas>
+          </div>
+          <div class="plot-controls quartz-controls" data-quartz-control hidden>
+            <label for="quartz-bias">Assumed receiver bias</label>
+            <input id="quartz-bias" data-quartz-bias type="range" min="-5" max="5" step="0.5" value="0" aria-describedby="quartz-caption">
+            <output for="quartz-bias" data-bias-value>0 ppm</output>
+          </div>
+          <dl class="plot-readings" data-quartz-control hidden>
+            <div><dt>Observed median</dt><dd data-observed-median>−0.85 ppm</dd></div>
+            <div><dt>Corrected median</dt><dd data-corrected-median>−0.85 ppm</dd></div>
+            <div><dt>Middle 50% span</dt><dd data-quartz-iqr>—</dd></div>
+          </dl>
+          <figcaption id="quartz-caption">The lower chart subtracts the assumed bias from every reading. The median moves by the same amount, while the spread stays the same. <span data-quartz-visibility></span></figcaption>
+          <details class="quartz-table" data-quartz-control hidden>
+            <summary>View recorded bin counts</summary>
+            <table>
+              <caption class="visually-hidden">Recorded carrier offset distribution</caption>
+              <thead><tr><th scope="col">Offset interval (ppm)</th><th scope="col">Readings</th></tr></thead>
+              <tbody data-quartz-rows></tbody>
+            </table>
+          </details>
+          <p class="visually-hidden" data-quartz-announcement aria-live="polite"></p>
+        </figure>
+      </section>
+
+      <div class="paper-body">
+        <section id="method" aria-labelledby="quartz-method">
+          <h2 id="quartz-method">How it works</h2>
+          <h3>A quartz crystal is the radio’s reference</h3>
+          <p>A Bluetooth LE radio uses a reference oscillator to set its carrier. Manufacturing tolerance, temperature, and the radio itself can shift that reference. The offset in ppm is the measured frequency minus nominal, divided by nominal and multiplied by one million. A reading of −4 ppm means the measured carrier was approximately 9.76 kHz below nominal when expressed at 2.44 GHz.</p>
+          <h3>Subtracting a shared error</h3>
+          <p>Here, receiver bias means an additive error in the reported offset. To model a receiver that reads 2 ppm high, subtract 2 ppm from every reading. The observed median of −0.85 ppm becomes −2.85 ppm. This is a sensitivity check. The snapshot alone cannot tell us the actual bias.</p>
+          <h3>What counts as evidence?</h3>
+          <p>Each bar counts readings in a 2 ppm interval. The heights show this snapshot, and depend on which signals the receiver heard well enough to measure. The visible spread describes the sample. It cannot establish the true transmitter error or explain the outlier without a calibrated reference and a repeat measurement.</p>
+        </section>
+
+        <aside class="paper-sources" aria-labelledby="quartz-sources">
+          <h2 id="quartz-sources">Data and provenance</h2>
+          <a href="../data/quartz-offsets.json" download>Download the aggregate data (JSON)</a>
+          <p>Final snapshot, 895.093 seconds into the public sdrtop Quartz fixture. The download has counts, summary statistics, and the source revision.</p>
+          <a href="../ionosphere/">Related experiment: receiver drift at HF <span class="arrow-out" aria-hidden="true"></span></a>
+        </aside>
+
+        <section id="reproduce" aria-labelledby="quartz-reproduce">
+          <h2 id="quartz-reproduce">Reproduce it</h2>
+          <ol>
+            <li>Start at 0 ppm bias. Switch from <strong>Detail</strong> to <strong>Full range</strong> to include the low outlier.</li>
+            <li>Move the bias to +2 ppm. The bars in the lower chart shift left by one bin width and the median drops by 2 ppm. The middle-half span remains the same.</li>
+            <li>Use the bin counts in the table or the downloadable JSON to reconstruct the two histograms. Treat each interval as including its lower edge and excluding its upper edge.</li>
+          </ol>
+          <p>A bench follow-up would measure a known reference tone before and after the transmitter under test. Report the reference uncertainty and the receiver warm-up conditions with the result.</p>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

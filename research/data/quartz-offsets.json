@@ -1,0 +1,48 @@
+{
+  "source": {
+    "repository": "musithang/sdrtop",
+    "revision": "ea6f93a51282aa24f58eb377766aebe4a695bee9",
+    "file": "research/quartz/fixture.json",
+    "snapshotSeconds": 895.093
+  },
+  "receiver": "HackRF One",
+  "reference": "unreferenced",
+  "sampleCount": 35,
+  "binWidthPpm": 2,
+  "medianPpm": -0.85,
+  "iqrPpm": 3.37,
+  "bins": [
+    {
+      "lowerPpm": -48,
+      "count": 1
+    },
+    {
+      "lowerPpm": -12,
+      "count": 1
+    },
+    {
+      "lowerPpm": -8,
+      "count": 2
+    },
+    {
+      "lowerPpm": -4,
+      "count": 11
+    },
+    {
+      "lowerPpm": -2,
+      "count": 12
+    },
+    {
+      "lowerPpm": 0,
+      "count": 2
+    },
+    {
+      "lowerPpm": 2,
+      "count": 4
+    },
+    {
+      "lowerPpm": 4,
+      "count": 2
+    }
+  ]
+}

@@ -9,6 +9,7 @@
   <link rel="icon" type="image/svg+xml" href="../../assets/monas-mark.svg">
   <script src="../../assets/theme.js"></script>
   <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/journal.js" defer></script>
 </head>
 <body id="top">
   <a class="skip" href="#content">Skip to content</a>
@@ -28,13 +29,39 @@
     <main id="content" tabindex="-1">
       <article class="article">
         <div class="article-band"><span class="band-offset" aria-hidden="true">+18 kHz</span><a class="inline-link" href="../"><span aria-hidden="true">←</span> Back to the journal</a></div>
-        <header>
-          <time class="technical-label" datetime="2026-12-07">2026-12-07</time>
+        <header class="article-heading">
+          <time class="technical-label" datetime="2026-12-07">07 December 2026</time>
           <h1>Field notes begin<span>.</span></h1>
           <p class="article-lead">A home for sdrtop, Monas, and the experiments around them.</p>
         </header>
-        <p><a href="https://github.com/musithang/sdrtop">sdrtop</a> is a terminal instrument for software-defined radios. It brings the spectrum, waterfall, and measurements into one view. Behind it, <a href="https://github.com/musithang/sdrtop/tree/main/crates/monas">Monas</a> manages the radio, its workers, and their state.</p>
-        <p>This journal is where I’ll keep development notes from both projects. <a href="../../research/">Monas Research</a> will collect the measurements and experimental methods. The <a href="../../demos/">live demos</a> will give anyone a way to try some of those ideas in a browser.</p>
+        <div class="article-layout">
+          <nav class="article-nav" aria-labelledby="article-nav-title">
+            <h2 id="article-nav-title">Contents</h2>
+            <ol>
+              <li><a href="#sdrtop-and-monas" aria-current="location">sdrtop and Monas</a></li>
+              <li><a href="#what-goes-here">What goes here</a></li>
+            </ol>
+          </nav>
+          <div class="article-body">
+            <section class="article-section" aria-labelledby="sdrtop-and-monas">
+              <div>
+                <h2 id="sdrtop-and-monas" tabindex="-1">sdrtop and Monas</h2>
+                <p><a href="https://github.com/musithang/sdrtop">sdrtop</a> is a terminal instrument for software-defined radios. It brings the spectrum, waterfall, and measurements into one view. Behind it, <a href="https://github.com/musithang/sdrtop/tree/main/crates/monas">Monas</a> manages the radio, its workers, and their state.</p>
+              </div>
+              <aside class="article-note" aria-labelledby="project-map">
+                <h3 id="project-map">Project map</h3>
+                <p>How the radio, Monas, and its clients fit together.</p>
+                <a class="inline-link" href="../../projects/">View the schematic <span class="arrow-out" aria-hidden="true"></span></a>
+              </aside>
+            </section>
+            <section class="article-section" aria-labelledby="what-goes-here">
+              <div>
+                <h2 id="what-goes-here" tabindex="-1">What goes here</h2>
+                <p>This journal is where I’ll keep development notes from both projects. <a href="../../research/">Monas Research</a> will collect the measurements and experimental methods. The <a href="../../demos/">live demos</a> will give anyone a way to try some of those ideas in a browser.</p>
+              </div>
+            </section>
+          </div>
+        </div>
       </article>
     </main>
     <footer class="footer">

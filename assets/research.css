@@ -11,17 +11,14 @@
   margin-bottom: clamp(26px, 4vw, 60px);
 }
 .research-heading > p,
-.research-overview p,
 .feature-copy > p:not(.research-series),
-.experiment-row p,
 .paper-body p,
 .paper-body li {
   color: var(--muted);
   font-size: 15px;
   line-height: 1.7;
 }
-.research-heading > p, .research-overview p { max-width: 39ch; }
-.research-overview .research-action { margin-top: 8px; }
+.research-heading > p { max-width: 39ch; }
 .research-heading h1 { font-size: clamp(48px, 8.5vw, 119px); }
 .research-series {
   color: var(--muted);
@@ -60,7 +57,7 @@
   line-height: 1.45;
 }
 .research-action:hover { text-decoration-thickness: 2px; }
-.research-action .arrow-out, .experiment-row .arrow-out { color: var(--accent); }
+.research-action .arrow-out { color: var(--accent); }
 
 .walkthrough { min-width: 0; margin: 0; background: var(--surface); }
 .plot-heading {
@@ -133,20 +130,73 @@
 .walkthrough figcaption { padding: 11px clamp(12px, 2vw, 24px) 14px; }
 .walkthrough[data-unavailable] .chart-surface { display: none; }
 
-.experiment-index { margin-top: clamp(45px, 7vw, 97px); }
-.experiment-index h2 { margin-bottom: 14px; }
-.experiment-row {
+.research-directory { scroll-margin-block-start: 22px; }
+.research-directory > h2 { margin-bottom: 12px; font-weight: 400; }
+.experiment-menu {
   display: grid;
-  grid-template-columns: minmax(118px, .32fr) minmax(0, 1fr);
-  gap: clamp(16px, 4vw, 42px);
-  padding-block: 21px;
-  border-block: 1px solid var(--rule);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--rule);
 }
-.experiment-row .experiment-topics { font-size: 11px; }
-.experiment-row h3 { font-size: clamp(18px, 2.25vw, 29px); font-weight: 500; letter-spacing: -.06em; }
-.experiment-row h3 a { text-decoration: none; }
-.experiment-row h3 a:hover { text-decoration: underline; text-underline-offset: 5px; }
-.experiment-row div p { margin-top: 7px; }
+.experiment-menu > li + li { border-left: 1px solid var(--rule); }
+.experiment-menu-link {
+  display: grid;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px 13px;
+  min-height: 100%;
+  padding: clamp(24px, 3.65vw, 52px);
+  text-decoration: none;
+}
+.experiment-menu-link:hover,
+.experiment-menu-link:focus-visible { background: var(--surface); }
+.experiment-menu-link:focus-visible { position: relative; z-index: 1; outline-offset: -2px; }
+.experiment-band {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 11px;
+}
+.experiment-menu-title {
+  color: var(--text);
+  font-size: clamp(26px, 4vw, 55px);
+  font-weight: 500;
+  letter-spacing: -.08em;
+  line-height: 1.08;
+}
+.experiment-menu-description {
+  grid-column: 1 / -1;
+  max-width: 43ch;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.experiment-menu-link .arrow-out { grid-area: 2 / 2; align-self: center; color: var(--accent); }
+.experiment-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0 24px;
+  margin-bottom: clamp(19px, 3.4vw, 45px);
+  border-bottom: 1px solid var(--rule);
+}
+.experiment-tabs a {
+  padding: 0 2px 10px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  text-decoration: none;
+}
+.experiment-tabs a:hover, .experiment-tabs a[aria-current] { color: var(--text); }
+.experiment-tabs a[aria-current] { box-shadow: inset 0 -2px var(--accent); }
+
+@media (max-width: 650px) {
+  .experiment-menu { grid-template-columns: minmax(0, 1fr); }
+  .experiment-menu > li + li { border-left: 0; border-top: 1px solid var(--rule); }
+  .experiment-tabs { gap: 0 13px; }
+  .experiment-tabs a { font-size: 11px; }
+}
 
 .paper-heading h1 { font-size: clamp(42px, 7.5vw, 106px); margin-top: 10px; }
 .paper-finding {
@@ -192,7 +242,6 @@
 
 @media (max-width: 650px) {
   .research-heading, .paper-body, .paper-finding { grid-template-columns: minmax(0, 1fr); }
-  .experiment-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .paper-sources { grid-row: 3; }
 }
 
@@ -235,7 +284,6 @@
 .quartz-table :is(th, td) { padding: 6px; border-bottom: 1px solid var(--line); text-align: left; }
 .quartz-table th { font-weight: 500; }
 .quartz-page .paper-sources p { margin-block: 0 16px; font-size: 12px; }
-.experiment-row + .experiment-row { border-top: 0; }
 
 @media (max-width: 480px) {
   .quartz-controls { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; }

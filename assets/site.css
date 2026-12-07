@@ -87,7 +87,7 @@ button, input { font: inherit; }
 
 .receiver-frame {
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template: auto 1fr / minmax(0, 1fr);
   min-height: 100svh;
   max-width: 1800px;
   margin-inline: auto;
@@ -263,6 +263,11 @@ h2 { font-size: clamp(20px, 2.5vw, 31px); font-weight: 500; letter-spacing: -.07
   .signal-kind, .open-station, .plot-axis { font-size: 10px; }
   .demo-bay { grid-template-columns: 1fr; }
   .demo-display { border-right: 0; border-bottom: 1px solid var(--rule); }
+}
+
+@media (max-width: 360px) {
+  .receiver-masthead { gap: 5px; }
+  .receiver-masthead :is(.theme-switch, .motion-switch) { padding-inline: 4px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -21,7 +21,7 @@ const maxDb = -20;
 const signals = [
   { center: -18.35, width: .56, db: -43, shape: 1.65, variation: "fm" },
   { center: -17.63, width: .48, db: -46, shape: 1.8, variation: "fm" },
-  { center: -18.03, width: .16, db: -54, shape: 2, variation: "am" },
+  { center: -18.03, width: .16, db: -54, shape: 2, variation: "fm" },
   { center: -6, width: .09, db: -29, shape: 2, variation: "am" },
   { center: -6.41, width: .13, db: -54, shape: 2, variation: "am" },
   { center: -5.59, width: .13, db: -56, shape: 2, variation: "am" },
@@ -45,11 +45,33 @@ let band;
 let palette;
 let split;
 let row;
-let seed = 41;
+let seed;
 
 function noise() {
   seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
   return seed / 4294967296;
+}
+
+function randomAt(index, salt) {
+  let bits = Math.imul(index ^ salt, 0x45d9f3b);
+  bits = Math.imul(bits ^ (bits >>> 16), 0x45d9f3b);
+  return ((bits ^ (bits >>> 16)) >>> 0) / 4294967296;
+}
+
+function correlatedNoise(position, salt) {
+  const index = Math.floor(position);
+  const fraction = position - index;
+  const weight = fraction ** 2 * (3 - 2 * fraction);
+  return randomAt(index, salt) * (1 - weight) + randomAt(index + 1, salt) * weight;
+}
+
+function packetEnvelope(at, period, salt) {
+  const block = Math.floor(at / period);
+  const offset = at - block * period;
+  const arrival = .05 + randomAt(block, salt) * (period - 1.65);
+  const duration = .18 + 1.36 * randomAt(block, salt + 19);
+  const age = offset - arrival;
+  return Math.max(0, Math.min(1, age / .09, (duration - age) / .12));
 }
 
 function rgb(hexColor) {
@@ -74,46 +96,65 @@ function prepareBand(width) {
     floor: frequencies.map(frequency =>
       powerFromDb(-100 + 2.6 * Math.sin(frequency * .48) + 1.7 * Math.cos(frequency * 1.23) - 10 * (frequency / 24) ** 8)
     ),
+    noisePower: new Float32Array(width),
     bins: new Float32Array(width),
     average: new Float32Array(width),
   };
 }
 
-function signalLevels(at) {
-  const packet = ((at % 2.45) + 2.45) % 2.45;
-  const bit = Math.floor(at * 9.5) % 3 === 0;
-  const burst = packet < 1.25 || (packet > 1.59 && packet < 1.85);
-  return {
-    fm: powerFromDb(1.7 * Math.sin(at * 2.1) + 1.3 * Math.cos(at * 3.8)),
-    am: powerFromDb(1.4 * Math.cos(at * 2.6)),
-    digital: powerFromDb(2 * Math.sin(at * 1.9) - (packet > 2.19 ? 10 : 0)),
-    mark: burst && bit ? 1 : burst ? .13 : .00017,
-    space: burst && !bit ? 1 : burst ? .13 : .00017,
-    beacon: powerFromDb(4.5 * Math.sin(at * 1.9) + 2 * Math.cos(at * 5)),
-  };
-}
-
 function sampleSpectrum(at, smooth) {
-  const levels = signalLevels(at);
-  const localLevels = signals.map(signal => levels[signal.variation]);
+  const sampleIndex = Math.round(at * 1000 / frameInterval);
+  seed = Math.floor(randomAt(sampleIndex, 1801) * 4294967296);
+  const packet = packetEnvelope(at + 1.1, 2.9, 541);
+  const symbol = correlatedNoise(at * 15, 673);
+  const mark = .08 + .84 * Math.min(1, Math.max(0, (symbol - .32) / .36));
+  const digitalGap = packetEnvelope(at - .3, 5.4, 1927);
+  const binWidth = 48 / (band.bins.length - 1);
+  const states = signals.map(({ variation }, index) => {
+    const salt = 277 + index * 97;
+    const spread = variation === "beacon" ? 9 : 4;
+    let gain = powerFromDb(spread * (correlatedNoise(at * .78, salt) - .5));
+    let drift = (correlatedNoise(at * .39, salt + 7) - .5) * .12;
+    if (variation === "fm") {
+      drift = (correlatedNoise(at * .31, 433) - .5) * .18;
+    } else if (variation === "mark" || variation === "space") {
+      const symbolWeight = variation === "mark" ? mark : 1 - mark;
+      gain *= .00017 + packet * symbolWeight;
+      drift = (correlatedNoise(at * .42, 613) - .5) * .15;
+    } else if (variation === "digital") {
+      gain *= powerFromDb(-12 * digitalGap);
+    }
+    const shift = drift / binWidth;
+    const wholeBins = Math.floor(shift);
+    return { gain, wholeBins, fraction: shift - wholeBins };
+  });
+
+  // Adjacent bins and successive frames share some noise, as with a windowed,
+  // lightly averaged spectrum display.
   let noiseBefore = 1;
   for (let x = 0; x < band.bins.length; x++) {
     const randomPower = .28 - .5 * Math.log(Math.max(.001, noise() * noise()));
-    let power = band.floor[x] * (.29 * noiseBefore + .71 * randomPower);
+    const reading = .32 * noiseBefore + .68 * randomPower;
+    band.noisePower[x] = smooth ? .54 * reading + .46 * band.noisePower[x] : reading;
+    let power = band.floor[x] * band.noisePower[x];
     noiseBefore = randomPower;
 
     for (let index = 0; index < signals.length; index++) {
-      let gain = localLevels[index];
-      const profile = band.profiles[index][x];
-      if (profile > 1e-10) {
+      const { gain, wholeBins, fraction } = states[index];
+      const profile = band.profiles[index];
+      const shiftedBin = x - wholeBins;
+      const binPower = (profile[shiftedBin] ?? 0) * (1 - fraction) + (profile[shiftedBin - 1] ?? 0) * fraction;
+      const variation = signals[index].variation;
+      let texture = 1;
+      if (binPower > 1e-10 && (variation === "digital" || variation === "fm")) {
         const frequency = band.frequencies[x];
-        if (signals[index].variation === "digital") {
-          gain *= .38 + .63 * Math.sin(frequency * 21 - at * 4.7) ** 2 + .34 * Math.cos(frequency * 34 + at * 6) ** 2;
-        } else if (signals[index].variation === "fm") {
-          gain *= .57 + .34 * Math.sin(frequency * 11 + at * 2.8) ** 2 + .23 * randomPower;
-        }
+        const spectralScale = variation === "digital" ? 22 : 11;
+        const clock = variation === "digital" ? 6.7 : 3.2;
+        const shape = correlatedNoise(frequency * spectralScale, 319);
+        const changing = correlatedNoise(at * clock, Math.floor(frequency * spectralScale) + 4027);
+        texture = .36 + .70 * shape + .52 * changing;
       }
-      power += profile * gain;
+      power += binPower * gain * texture;
     }
 
     band.bins[x] = 10 * Math.log10(power);

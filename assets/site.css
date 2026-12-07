@@ -191,22 +191,6 @@ h2 { font-size: clamp(20px, 2.5vw, 31px); font-weight: 500; letter-spacing: -.07
 .schematic-output .schematic-block::before { content: ""; position: absolute; width: calc(var(--branch) / 2 + 1px); top: 50%; right: 100%; border-top: 1px solid var(--wire); }
 .engine::after { width: calc(var(--branch) / 2 + 1px); }
 
-.page-research { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); align-items: start; gap: clamp(20px, 5vw, 78px); }
-.page-research .page-heading { padding-top: 12px; }
-.research-sheet { min-width: 0; border: 1px solid var(--rule); padding: 24px clamp(19px, 4vw, 54px) 34px; background: var(--surface); transform: translateY(28px); }
-.research-sheet h2 { margin-bottom: 14px; font-size: 16px; }
-.research-lines { border-left: 1px solid color-mix(in srgb, var(--accent) 52%, var(--rule)); min-height: 245px; padding: 4px 12px 0 17px; background: repeating-linear-gradient(to bottom, transparent 0 27px, var(--rule) 27px 28px); }
-.research-lines p { line-height: 28px; max-width: 45ch; }
-.research-lines p:first-child { color: var(--text); }
-
-.page-demos .page-heading { margin-left: clamp(0px, 10vw, 145px); }
-.demo-bay { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); min-height: 285px; border: 1px solid var(--rule); }
-.demo-display { position: relative; display: grid; place-items: center; min-height: 165px; border-right: 1px solid var(--rule); background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 27px 27px; background-position: center; }
-.demo-display::after { position: absolute; inset: 50% 12% auto; content: ""; border-top: 1px solid var(--rule); }
-.demo-display span { z-index: 1; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 6px var(--bg); }
-.demo-message { align-self: center; padding: clamp(20px, 4vw, 48px); }
-.demo-message h2 { line-height: 1.25; margin-bottom: 10px; }
-
 .page-blog {
   --date-width: clamp(5.5rem, 11vw, 10.2rem);
   --entry-gap: clamp(18px, 4vw, 60px);
@@ -353,9 +337,6 @@ h2 { font-size: clamp(20px, 2.5vw, 31px); font-weight: 500; letter-spacing: -.07
   .schematic-input::after, .engine::after { top: 100%; left: 16px; width: 0; height: calc(var(--branch) + 1px); border-top: 0; border-left: 1px solid var(--wire); }
   .schematic-output::before { top: 0; bottom: 25px; left: 0; }
   .schematic-output .schematic-block::before { width: 16px; top: 24px; }
-  .page-research { grid-template-columns: 1fr; gap: 4px; }
-  .research-sheet { transform: none; }
-  .demo-bay { min-height: 0; }
 }
 
 @media (max-width: 450px) {
@@ -372,8 +353,6 @@ h2 { font-size: clamp(20px, 2.5vw, 31px); font-weight: 500; letter-spacing: -.07
 
   .station-offset { font-size: 9px; }
   .signal-kind, .open-station, .plot-axis { font-size: 10px; }
-  .demo-bay { grid-template-columns: 1fr; }
-  .demo-display { border-right: 0; border-bottom: 1px solid var(--rule); }
 }
 
 @media (max-width: 360px) {

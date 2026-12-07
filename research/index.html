@@ -3,12 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Experimental notes, measurements, and methods from Monas.">
+  <meta name="description" content="Experiments in physics, radio, and software.">
   <meta name="color-scheme" content="dark light">
-  <title>Monas Research / musithang</title>
+  <title>Research / musithang</title>
   <link rel="icon" type="image/svg+xml" href="../assets/monas-mark.svg">
   <script src="../assets/theme.js"></script>
   <link rel="stylesheet" href="../assets/site.css">
+  <link rel="stylesheet" href="../assets/research.css">
+  <script type="module" src="../assets/ionosphere.js"></script>
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
@@ -25,17 +27,65 @@
         <button class="theme-switch" type="button" hidden><span class="theme-icon" aria-hidden="true"></span><span class="theme-label">Light mode</span></button>
       </div>
     </header>
-    <main id="content" class="content-page page-research" tabindex="-1">
-      <div class="page-heading">
-        <a class="channel-back" href="../">← Receiver <span>−06 kHz</span></a>
-        <h1>Monas <br>Research<span>.</span></h1>
-      </div>
-      <section class="research-sheet" aria-labelledby="research-log">
-        <h2 id="research-log">Research log</h2>
-        <div class="research-lines">
-          <p>No notes published yet.</p>
-          <p>This log will hold experiments, measurements, and the methods behind them.</p>
+    <main id="content" class="research-page" tabindex="-1">
+      <header class="research-heading">
+        <div>
+          <a class="channel-back" href="../">← Receiver <span>−06 kHz</span></a>
+          <h1>Research<span>.</span></h1>
         </div>
+        <p>Experiments in physics, radio, and software. Explore the measurements, then follow how they were made.</p>
+      </header>
+      <section class="research-feature" aria-labelledby="featured-experiment">
+        <div class="feature-copy">
+          <p class="research-series">Monas Research</p>
+          <h2 id="featured-experiment">What moves a radio signal?</h2>
+          <p>A shortwave carrier can arrive slightly off frequency. Follow a recording, then compare two carriers in a simulated dawn to see what the receiver itself can add.</p>
+          <a class="research-action" href="ionosphere/" data-sample-link>Read the experiment <span class="arrow-out" aria-hidden="true"></span></a>
+        </div>
+        <figure class="walkthrough" data-ionosphere aria-labelledby="chart-title">
+          <header class="plot-heading">
+            <div>
+              <h2 id="chart-title">Carrier offset</h2>
+              <p data-view-description>Recorded capture · 26 November 2026 · Airspy HF+</p>
+            </div>
+            <div class="plot-mode" data-controls hidden>
+              <label for="capture-view">Dataset</label>
+              <select id="capture-view" data-view>
+                <option value="recorded">Recorded capture</option>
+                <option value="dawn">Simulated dawn</option>
+              </select>
+            </div>
+          </header>
+          <div class="chart-surface" aria-hidden="true" hidden><canvas></canvas></div>
+          <div class="plot-controls" data-controls hidden>
+            <label for="sample-time">Time cursor</label>
+            <input id="sample-time" type="range" min="0" max="119" value="0" data-slider aria-describedby="capture-legend">
+            <output for="sample-time" data-time>17:30:41 UTC</output>
+          </div>
+          <div class="plot-legend" id="capture-legend" data-controls hidden>
+            <span><i class="legend-solid"></i>10 MHz</span>
+            <span><i class="legend-dashed"></i>9.996 MHz</span>
+            <span data-missing-key><i class="legend-missing" aria-hidden="true"></i>Refused window</span>
+            <span data-dawn-key hidden><i class="legend-dawn"></i>Illustrative dawn</span>
+          </div>
+          <dl class="plot-readings" data-controls hidden>
+            <div><dt>10 MHz</dt><dd data-reading="1">—</dd></div>
+            <div><dt>9.996 MHz</dt><dd data-reading="0">—</dd></div>
+            <div><dt>Difference</dt><dd data-difference>—</dd></div>
+          </dl>
+          <figcaption data-caption>In the recording, 57 of the 120 windows had an accepted line at 10 MHz. No window provided an accepted line at 9.996 MHz, so a differential is unavailable.</figcaption>
+          <p class="visually-hidden" data-announcement aria-live="polite"></p>
+        </figure>
+      </section>
+      <section class="experiment-index" aria-labelledby="experiments">
+        <h2 id="experiments">Experiments</h2>
+        <article class="experiment-row">
+          <p class="experiment-topics">Radio propagation · Differential measurement</p>
+          <div>
+            <h3><a href="ionosphere/">The ionosphere, live <span class="arrow-out" aria-hidden="true"></span></a></h3>
+            <p>Use two closely spaced carriers to separate shared receiver drift from differences in their paths.</p>
+          </div>
+        </article>
       </section>
     </main>
   </div>

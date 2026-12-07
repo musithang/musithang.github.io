@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A shortwave experiment in carrier drift and differential measurement.">
+  <meta name="color-scheme" content="dark light">
+  <title>The ionosphere, live / musithang</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/monas-mark.svg">
+  <script src="../../assets/theme.js"></script>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/research.css">
+  <script type="module" src="../../assets/ionosphere.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <div class="frame">
+    <header class="masthead">
+      <a class="brand" href="../../"><span class="brand-mark" aria-hidden="true"></span>musithang</a>
+      <nav class="direct-nav" aria-label="Site">
+        <a href="../../projects/">Projects</a>
+        <a href="../../research/" aria-current="location">Research</a>
+        <a href="../../demos/">Live demos</a>
+        <a href="../../blog/">Journal</a>
+      </nav>
+      <div class="masthead-actions">
+        <button class="theme-switch" type="button" hidden><span class="theme-icon" aria-hidden="true"></span><span class="theme-label">Light mode</span></button>
+      </div>
+    </header>
+    <main id="content" class="research-page" tabindex="-1">
+      <header class="research-heading paper-heading">
+        <div>
+          <a class="channel-back" href="../">← Research</a>
+          <p class="research-series">Monas Research</p>
+          <h1>The ionosphere, <br>live<span>.</span></h1>
+        </div>
+        <p>When a shortwave carrier moves, how much of that motion came from the path through the sky, and how much came from the radio on the desk?</p>
+      </header>
+      <div class="paper-finding">
+        <strong>What this capture shows</strong>
+        <p>The accepted 10 MHz offsets span roughly 1.09 Hz. The companion carrier was never accepted, so this recording cannot separate receiver drift from motion along the signal path.</p>
+      </div>
+      <nav class="paper-nav" aria-label="Experiment contents">
+        <a href="#explorer">Try the data</a>
+        <a href="#method">How it works</a>
+        <a href="#reproduce">Reproduce it</a>
+      </nav>
+      <section id="explorer" class="paper-explorer" aria-label="Explore the capture">
+        <figure class="walkthrough" data-ionosphere aria-labelledby="chart-title">
+          <header class="plot-heading">
+            <div>
+              <h2 id="chart-title">Carrier offset</h2>
+              <p data-view-description>Recorded capture · 26 November 2026 · Airspy HF+</p>
+            </div>
+            <div class="plot-mode" data-controls hidden>
+              <label for="capture-view">Dataset</label>
+              <select id="capture-view" data-view>
+                <option value="recorded">Recorded capture</option>
+                <option value="dawn">Simulated dawn</option>
+              </select>
+            </div>
+          </header>
+          <div class="chart-surface" aria-hidden="true" hidden><canvas></canvas></div>
+          <div class="plot-controls" data-controls hidden>
+            <label for="sample-time">Time cursor</label>
+            <input id="sample-time" type="range" min="0" max="119" value="0" data-slider aria-describedby="capture-legend">
+            <output for="sample-time" data-time>17:30:41 UTC</output>
+          </div>
+          <div class="plot-legend" id="capture-legend" data-controls hidden>
+            <span><i class="legend-solid"></i>10 MHz</span>
+            <span><i class="legend-dashed"></i>9.996 MHz</span>
+            <span data-missing-key><i class="legend-missing" aria-hidden="true"></i>Refused window</span>
+            <span data-dawn-key hidden><i class="legend-dawn"></i>Illustrative dawn</span>
+          </div>
+          <dl class="plot-readings" data-controls hidden>
+            <div><dt>10 MHz</dt><dd data-reading="1">—</dd></div>
+            <div><dt>9.996 MHz</dt><dd data-reading="0">—</dd></div>
+            <div><dt>Difference</dt><dd data-difference>—</dd></div>
+          </dl>
+          <figcaption data-caption>In the recording, 57 of the 120 windows had an accepted line at 10 MHz. No window provided an accepted line at 9.996 MHz, so a differential is unavailable.</figcaption>
+          <p class="visually-hidden" data-announcement aria-live="polite"></p>
+        </figure>
+        <a class="inline-link paper-replay" href="../../demos/#ionosphere" data-sample-link>Open the browser replay <span class="arrow-out" aria-hidden="true"></span></a>
+      </section>
+      <div class="paper-body">
+        <section id="method" aria-labelledby="method-title">
+          <h2 id="method-title">How it works</h2>
+          <h3>Why does the carrier move?</h3>
+          <p>A shortwave signal can reach the receiver by way of the ionosphere. When the path gets shorter, the frequency rises a little. At 10 MHz, a shift of +1 Hz corresponds to an effective path shortening of roughly 30 metres per second. It takes a stable reference or a second carrier to tell that apart from receiver drift.</p>
+          <h3>Measure two carriers together</h3>
+          <p>Monas estimates the strongest line in each 10-second window and updates the measurement about every five seconds. The spectrum bins are 0.1 Hz apart. A well-isolated tone can be estimated between those bins, but the result still depends on noise, interference, and the receiver's reference.</p>
+          <p>The two carriers at 9.996 and 10 MHz are only 4 kHz apart. Their difference suppresses most shared oscillator drift. A 0.1 ppm oscillator error shifts the 10 MHz reading by 1 Hz, but the contribution to the difference is only 0.0004 Hz. The difference shows how the paths differ, without saying which path moved on its own.</p>
+          <h3>Read the gaps</h3>
+          <p>In the recording, the 10 MHz line was accepted in 57 of 120 windows. Other windows failed the line detector, and all 120 companion windows were refused. The plot marks those gaps explicitly. Switch to <strong>Simulated dawn</strong> to see two paths and the resulting difference with a shared oscillator drift.</p>
+        </section>
+        <aside class="paper-sources" aria-labelledby="source-title">
+          <h2 id="source-title">Data and code</h2>
+          <a href="../data/ionosphere-capture.json" download>Download plotted data (JSON)</a>
+          <a href="https://github.com/musithang/sdrtop/blob/ea6f93a51282aa24f58eb377766aebe4a695bee9/research/ionosphere/fixture.json">Original capture on GitHub <span class="arrow-out" aria-hidden="true"></span></a>
+          <a href="https://github.com/musithang/sdrtop/blob/ea6f93a51282aa24f58eb377766aebe4a695bee9/research/ionosphere/METHOD.md">Full measurement method <span class="arrow-out" aria-hidden="true"></span></a>
+          <a href="https://github.com/musithang/sdrtop/tree/ea6f93a51282aa24f58eb377766aebe4a695bee9/research/ionosphere">Experiment source <span class="arrow-out" aria-hidden="true"></span></a>
+        </aside>
+        <section id="reproduce" aria-labelledby="reproduce-title">
+          <h2 id="reproduce-title">Reproduce it</h2>
+          <ol>
+            <li>Start with the recorded capture. Scrub across a refused window and an accepted window and compare their readouts.</li>
+            <li>Switch to the simulated dawn. Compare the upper carrier traces to the differential below them, before and after the dawn marker.</li>
+            <li>For a fresh measurement, put both carriers inside one shortwave SDR capture and follow the setup in the <a href="https://github.com/musithang/sdrtop/tree/ea6f93a51282aa24f58eb377766aebe4a695bee9/research/ionosphere">original experiment</a>. A valid difference needs an accepted line from each carrier in the same window.</li>
+          </ol>
+          <p>The 10 MHz frequency is shared by several time-signal stations. This capture alone cannot establish which transmitter was received or associate the observed drift with sunrise.</p>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

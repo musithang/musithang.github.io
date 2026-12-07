@@ -318,3 +318,35 @@
   .quartz-controls { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; }
   .quartz-controls label { grid-column: 1 / -1; }
 }
+
+.quartz-page .replay-section { margin-bottom: clamp(24px, 5vw, 62px); }
+.replay-playback { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 15px; }
+.replay-button {
+  min-width: 76px;
+  min-height: 34px;
+  padding: 5px 12px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  cursor: pointer;
+  font-size: 12px;
+}
+.replay-button:hover { border-color: var(--accent); }
+label.plot-mode { color: var(--muted); font-size: 11px; }
+.replay-chart canvas { height: clamp(185px, 23vw, 308px); cursor: default; }
+.replay-controls { grid-template-columns: auto minmax(0, 1fr) max-content; }
+.replay-controls > span { color: var(--text); white-space: nowrap; }
+.replay-readings { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.replay-readings dt::before { content: ""; display: inline-block; vertical-align: 1px; width: 7px; height: 7px; margin-right: 5px; background: var(--ash); }
+.replay-readings > div:nth-child(2) dt::before { background: var(--accent); }
+.replay-readings > div:nth-child(3) dt::before { background: var(--muted); }
+.replay-readings > div:nth-child(4) dt::before { content: none; }
+
+@media (max-width: 480px) {
+  .replay-controls { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; }
+  .replay-controls label { grid-column: 1 / -1; }
+  .replay-readings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .replay-readings > div:nth-child(3) { border-left: 0; }
+  .replay-readings > div:nth-child(n + 3) { border-top: 1px solid var(--rule); }
+}

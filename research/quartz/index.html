@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="../../assets/site.css">
   <link rel="stylesheet" href="../../assets/research.css">
   <script type="module" src="../../assets/quartz.js"></script>
+  <script type="module" src="../../assets/quartz-replay.js"></script>
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
@@ -40,7 +41,7 @@
           <p class="research-series">Monas Research · The flaw in the quartz</p>
           <h1>New address. <br>Same quartz<span>?</span></h1>
           <p>Bluetooth LE devices can rotate their broadcast addresses for privacy. The quartz crystal that sets the radio’s frequency stays in the device, and its small frequency offset can persist across that change.</p>
-          <a class="research-action" href="#calibration">Explore the measurements <span aria-hidden="true">↓</span></a>
+          <a class="research-action" href="#replay">Play the capture <span aria-hidden="true">↓</span></a>
         </div>
 
         <figure class="quartz-diagram">
@@ -66,10 +67,45 @@
         <p>In one snapshot of 35 Bluetooth LE carrier readings, 23 fell in just two bins from −4 up to 0 ppm. Those counts describe the spread of measured offsets. A shared bin can contain readings from different radios.</p>
       </div>
       <nav class="paper-nav" aria-label="Experiment contents">
+        <a href="#replay">Replay</a>
         <a href="#calibration">See the distribution</a>
         <a href="#method">How it works</a>
         <a href="#reproduce">Reproduce it</a>
       </nav>
+
+      <section id="replay" class="paper-explorer replay-section" aria-label="Replay the recorded capture">
+        <figure class="walkthrough quartz-replay" data-quartz-replay aria-labelledby="quartz-replay-title">
+          <header class="plot-heading">
+            <div>
+              <h2 id="quartz-replay-title">Bluetooth LE capture replay</h2>
+              <p>Original HackRF One recording · aggregate snapshots about 30 seconds apart</p>
+            </div>
+            <div class="replay-playback" data-replay-controls hidden>
+              <button type="button" class="replay-button" data-replay-play>Play</button>
+              <label class="plot-mode">Speed
+                <select data-replay-speed>
+                  <option value="15">15×</option>
+                  <option value="30">30×</option>
+                  <option value="60" selected>60×</option>
+                </select>
+              </label>
+            </div>
+          </header>
+          <div class="chart-surface replay-chart" aria-hidden="true" hidden><canvas></canvas></div>
+          <div class="plot-controls replay-controls" data-replay-controls hidden>
+            <label for="quartz-replay-time">Recording time</label>
+            <input id="quartz-replay-time" data-replay-slider type="range" min="0" max="30" value="0">
+            <span data-replay-time>0:00 / 14:55</span>
+          </div>
+          <dl class="plot-readings replay-readings" data-replay-controls hidden>
+            <div><dt>Below −4 ppm</dt><dd data-replay-band="0">—</dd></div>
+            <div><dt>−4 to &lt;0 ppm</dt><dd data-replay-band="1">—</dd></div>
+            <div><dt>0 ppm and above</dt><dd data-replay-band="2">—</dd></div>
+            <div><dt>Total readings</dt><dd data-replay-total>—</dd></div>
+          </dl>
+          <figcaption data-replay-caption>The replay counts how many offset estimates fell into each of three ranges at each snapshot. Compare the mix near the start and end of the recording.</figcaption>
+        </figure>
+      </section>
 
       <section id="calibration" class="paper-explorer" aria-label="Explore the offset distribution">
         <figure class="walkthrough quartz-figure" data-quartz aria-labelledby="quartz-chart-title">
@@ -130,7 +166,8 @@
 
         <aside class="paper-sources" aria-labelledby="quartz-sources">
           <h2 id="quartz-sources">Data and provenance</h2>
-          <a href="../data/quartz-offsets.json" download>Download the aggregate data (JSON)</a>
+          <a href="../data/quartz-offsets.json" download>Download the final snapshot (JSON)</a>
+          <a href="../data/quartz-replay.json" download>Download the replay counts (JSON)</a>
           <p>Final snapshot, 895.093 seconds into the public sdrtop Quartz fixture. The download has counts, summary statistics, and the source revision.</p>
           <a href="../ionosphere/">Related experiment: receiver drift at HF <span class="arrow-out" aria-hidden="true"></span></a>
         </aside>

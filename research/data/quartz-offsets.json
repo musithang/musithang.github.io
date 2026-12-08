@@ -1,7 +1,7 @@
 {
   "source": {
-    "repository": "musithang/sdrtop",
-    "revision": "ea6f93a51282aa24f58eb377766aebe4a695bee9",
+    "repository": "musithang/monas-research",
+    "revision": "4df0fbf71256029007c004890a0dec4e25bb3b74",
     "file": "research/quartz/fixture.json",
     "snapshotSeconds": 895.093
   },

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="4 17 52 38">
-  <!-- Ring and signal arcs from sdrtop/research/enf/mark.svg. -->
+  <!-- Ring and signal arcs from monas-research/research/enf/mark.svg. -->
   <style>
     .ring { stroke: #e6e2d6; }
     .carrier { fill: #ffb547; }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Experiments in physics, radio, and software.">
+  <meta name="description" content="A research archive with questions, evidence, methods, and data from experiments in physics and signal processing.">
   <meta name="color-scheme" content="dark light">
   <title>Research / musithang</title>
   <link rel="icon" type="image/svg+xml" href="../assets/monas-mark.svg">
@@ -17,6 +17,7 @@
       location.replace("ionosphere/" + location.search + "#explorer");
     }
   </script>
+  <script src="../assets/research-index.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
@@ -34,34 +35,78 @@
       </div>
     </header>
     <main id="content" class="research-page" tabindex="-1">
-      <header class="research-heading">
+      <header class="archive-heading">
         <div>
           <a class="channel-back" href="../">← Receiver <span>−06 kHz</span></a>
           <h1>Research<span>.</span></h1>
         </div>
-        <p>Experiments in physics, radio, and software.</p>
+        <p>Experiments and methods in signal processing, radio, and physics. Each record states the question, the evidence, and where the result stops.</p>
       </header>
-      <nav class="research-directory" id="experiments" aria-labelledby="series-title">
-        <h2 class="research-series" id="series-title">Monas Research</h2>
-        <ul class="experiment-menu">
-          <li>
-            <a class="experiment-menu-link" href="ionosphere/" aria-labelledby="ionosphere-menu-title" aria-describedby="ionosphere-menu-description">
-              <span class="experiment-band">Shortwave · 10 MHz</span>
-              <span class="experiment-menu-title" id="ionosphere-menu-title">Ionosphere</span>
-              <span class="experiment-menu-description" id="ionosphere-menu-description">Doppler shifts and receiver drift in a shortwave recording.</span>
-              <span class="arrow-out" aria-hidden="true"></span>
-            </a>
-          </li>
-          <li>
-            <a class="experiment-menu-link" href="quartz/" aria-labelledby="quartz-menu-title" aria-describedby="quartz-menu-description">
-              <span class="experiment-band">Bluetooth LE · 2.4 GHz</span>
-              <span class="experiment-menu-title" id="quartz-menu-title">Bluetooth quartz</span>
-              <span class="experiment-menu-description" id="quartz-menu-description">What a Bluetooth signal can reveal after its address changes.</span>
-              <span class="arrow-out" aria-hidden="true"></span>
-            </a>
-          </li>
-        </ul>
-      </nav>
+
+      <section id="experiments" class="research-archive" aria-label="Research archive">
+        <div class="archive-catalog">
+          <div class="archive-catalog-header">
+            <h2>Research index</h2>
+            <p data-record-count>2 records</p>
+          </div>
+          <form class="archive-filters" role="search" aria-label="Filter research records" data-archive-filters hidden>
+            <label for="archive-query">Search records</label>
+            <input id="archive-query" type="search" placeholder="Title, method, or topic" autocomplete="off">
+            <label for="archive-topic">Topic</label>
+            <select id="archive-topic"><option value="">All topics</option></select>
+          </form>
+          <nav aria-label="Research records" class="archive-index">
+            <ol>
+              <li data-topics="DSP|Radio propagation">
+                <a href="#record-ionosphere" aria-controls="record-ionosphere">
+                  <span class="archive-index-title">The ionosphere, live</span>
+                  <span class="archive-index-meta">Monas Research · Shortwave</span>
+                </a>
+              </li>
+              <li data-topics="DSP|Metrology|Wireless privacy">
+                <a href="#record-quartz" aria-controls="record-quartz">
+                  <span class="archive-index-title">The flaw in the quartz</span>
+                  <span class="archive-index-meta">Monas Research · Bluetooth LE</span>
+                </a>
+              </li>
+            </ol>
+          </nav>
+        </div>
+
+        <div class="archive-detail">
+          <p class="archive-empty" data-archive-empty hidden>No research records match these filters.</p>
+          <article class="archive-record" id="record-ionosphere" aria-labelledby="archive-ionosphere-title" tabindex="-1">
+            <header>
+              <p class="archive-record-meta">Shortwave · Radio propagation · DSP</p>
+              <h2 id="archive-ionosphere-title">Can two carriers separate receiver drift from changes along the radio path?</h2>
+            </header>
+            <dl class="archive-evidence">
+              <div><dt>Evidence</dt><dd>A recorded Airspy HF+ capture analyzed with a line detector in 10-second windows. A separate simulation illustrates the differential.</dd></div>
+              <div><dt>Finding</dt><dd>At 10 MHz, 57 of 120 windows had an accepted line. The 9.996 MHz carrier yielded zero accepted lines.</dd></div>
+              <div><dt>Limit</dt><dd>The recorded pair has no valid differential. The capture leaves the cause of the observed drift unresolved.</dd></div>
+            </dl>
+            <footer class="archive-record-links">
+              <a class="archive-publication" href="ionosphere/">Read the study <span class="visually-hidden">The ionosphere, live</span><span class="arrow-out" aria-hidden="true"></span></a>
+              <a href="data/ionosphere-capture.json" download>Capture data <span class="visually-hidden">for The ionosphere, live</span></a>
+            </footer>
+          </article>
+          <article class="archive-record" id="record-quartz" aria-labelledby="archive-quartz-title" tabindex="-1">
+            <header>
+              <p class="archive-record-meta">Bluetooth LE · Metrology · Wireless privacy</p>
+              <h2 id="archive-quartz-title">What does a carrier offset reveal about the radio behind a Bluetooth signal?</h2>
+            </header>
+            <dl class="archive-evidence">
+              <div><dt>Evidence</dt><dd>Thirty-five carrier-offset estimates from one unreferenced HackRF One snapshot, grouped into 2 ppm intervals.</dd></div>
+              <div><dt>Finding</dt><dd>Twenty-three estimates fell in the two intervals from −4 up to 0 ppm. One reading was below −40 ppm.</dd></div>
+              <div><dt>Limit</dt><dd>Different radios can yield similar offsets. The snapshot combines transmitter error and receiver error.</dd></div>
+            </dl>
+            <footer class="archive-record-links">
+              <a class="archive-publication" href="quartz/">Read the study <span class="visually-hidden">The flaw in the quartz</span><span class="arrow-out" aria-hidden="true"></span></a>
+              <a href="data/quartz-offsets.json" download>Aggregate data <span class="visually-hidden">for The flaw in the quartz</span></a>
+            </footer>
+          </article>
+        </div>
+      </section>
     </main>
   </div>
 </body>

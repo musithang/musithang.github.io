@@ -6,6 +6,11 @@
   <meta name="description" content="A shortwave experiment in carrier drift and differential measurement.">
   <meta name="color-scheme" content="dark light">
   <title>The ionosphere, live / musithang</title>
+  <link rel="canonical" href="https://musithang.github.io/research/ionosphere/">
+  <meta name="citation_title" content="The ionosphere, live">
+  <meta name="citation_author" content="MusiThang">
+  <meta name="citation_publication_date" content="2026/12/07">
+  <meta name="citation_public_url" content="https://musithang.github.io/research/ionosphere/">
   <link rel="icon" type="image/svg+xml" href="../../assets/monas-mark.svg">
   <script src="../../assets/theme.js"></script>
   <link rel="stylesheet" href="../../assets/site.css">
@@ -22,6 +27,7 @@
         <a href="../../research/" aria-current="location">Research</a>
         <a href="../../demos/">Live demos</a>
         <a href="../../blog/">Journal</a>
+        <a href="../../about/">About</a>
       </nav>
       <div class="masthead-actions">
         <button class="theme-switch" type="button" hidden><span class="theme-icon" aria-hidden="true"></span><span class="theme-label">Light mode</span></button>
@@ -40,6 +46,13 @@
         </div>
         <p>When a shortwave carrier moves, how much of that motion came from the path through the sky, and how much came from the radio on the desk?</p>
       </header>
+      <dl class="paper-publication">
+        <div><dt>Author</dt><dd><a href="../../about/" rel="author">MusiThang</a></dd></div>
+        <div><dt>Published</dt><dd><time datetime="2026-12-07">7 December 2026</time></dd></div>
+        <div><dt>Version</dt><dd><a href="#version-1-0">1.0</a></dd></div>
+        <div><dt class="visually-hidden">Citation</dt><dd><a href="#citation">Cite this study</a></dd></div>
+      </dl>
+
       <div class="paper-finding">
         <strong>What this capture shows</strong>
         <p>The accepted 10 MHz offsets span roughly 1.09 Hz. The companion carrier was never accepted, so this recording cannot separate receiver drift from motion along the signal path.</p>
@@ -113,6 +126,29 @@
             <li>For a fresh measurement, put both carriers inside one shortwave SDR capture and follow the setup in the <a href="https://github.com/musithang/monas-research/tree/4df0fbf71256029007c004890a0dec4e25bb3b74/research/ionosphere">original experiment</a>. A valid difference needs an accepted line from each carrier in the same window.</li>
           </ol>
           <p>The 10 MHz frequency is shared by several time-signal stations. This capture alone cannot establish which transmitter was received or associate the observed drift with sunrise.</p>
+        </section>
+      </div>
+      <div class="paper-record">
+        <section id="citation" aria-labelledby="citation-title">
+          <h2 id="citation-title">Citation</h2>
+          <p>MusiThang. (2026). <cite>The ionosphere, live</cite> (Version 1.0, 9 December 2026). Monas Research.</p>
+          <a class="paper-permalink" href="https://musithang.github.io/research/ionosphere/#version-1-0">https://musithang.github.io/research/ionosphere/#version-1-0</a>
+          <a class="inline-link" href="../data/ionosphere.bib" download>Download BibTeX <span aria-hidden="true">↓</span></a>
+        </section>
+        <section id="version-history" aria-labelledby="history-title">
+          <h2 id="history-title">Version history</h2>
+          <ol class="paper-history">
+            <li id="version-1-0">
+              <strong>Version 1.0</strong>
+              <time datetime="2026-12-09">9 December 2026</time>
+              <p>First citable version of the shortwave capture and simulated dawn example, with links to the data and measurement method.</p>
+            </li>
+            <li>
+              <strong>Initial publication</strong>
+              <time datetime="2026-12-07">7 December 2026</time>
+              <p>Published the recorded shortwave capture, simulated dawn example, and measurement notes.</p>
+            </li>
+          </ol>
         </section>
       </div>
     </main>

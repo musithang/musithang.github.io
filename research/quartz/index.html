@@ -8,6 +8,11 @@
   <meta property="og:description" content="What can a radio signal reveal when its Bluetooth address changes? Explore the oscillator offsets behind the privacy question.">
   <meta name="color-scheme" content="dark light">
   <title>The flaw in the quartz / musithang</title>
+  <link rel="canonical" href="https://musithang.github.io/research/quartz/">
+  <meta name="citation_title" content="The flaw in the quartz">
+  <meta name="citation_author" content="MusiThang">
+  <meta name="citation_publication_date" content="2026/12/07">
+  <meta name="citation_public_url" content="https://musithang.github.io/research/quartz/">
   <link rel="icon" type="image/svg+xml" href="../../assets/monas-mark.svg">
   <script src="../../assets/theme.js"></script>
   <link rel="stylesheet" href="../../assets/site.css">
@@ -25,6 +30,7 @@
         <a href="../../research/" aria-current="location">Research</a>
         <a href="../../demos/">Live demos</a>
         <a href="../../blog/">Journal</a>
+        <a href="../../about/">About</a>
       </nav>
       <div class="masthead-actions">
         <button class="theme-switch" type="button" hidden><span class="theme-icon" aria-hidden="true"></span><span class="theme-label">Light mode</span></button>
@@ -61,6 +67,13 @@
           <p>The frequency offset can provide a clue. Different radios can have similar offsets.</p>
         </figure>
       </header>
+
+      <dl class="paper-publication">
+        <div><dt>Author</dt><dd><a href="../../about/" rel="author">MusiThang</a></dd></div>
+        <div><dt>Published</dt><dd><time datetime="2026-12-07">7 December 2026</time></dd></div>
+        <div><dt>Version</dt><dd><a href="#version-1-0">1.0</a></dd></div>
+        <div><dt class="visually-hidden">Citation</dt><dd><a href="#citation">Cite this study</a></dd></div>
+      </dl>
 
       <div class="paper-finding">
         <strong>How much overlap is there?</strong>
@@ -180,6 +193,29 @@
             <li>Use the bin counts in the table or the downloadable JSON to reconstruct the two histograms. Treat each interval as including its lower edge and excluding its upper edge.</li>
           </ol>
           <p>A bench follow-up would measure a known reference tone before and after the transmitter under test. Report the reference uncertainty and the receiver warm-up conditions with the result.</p>
+        </section>
+      </div>
+      <div class="paper-record">
+        <section id="citation" aria-labelledby="citation-title">
+          <h2 id="citation-title">Citation</h2>
+          <p>MusiThang. (2026). <cite>The flaw in the quartz</cite> (Version 1.0, 9 December 2026). Monas Research.</p>
+          <a class="paper-permalink" href="https://musithang.github.io/research/quartz/#version-1-0">https://musithang.github.io/research/quartz/#version-1-0</a>
+          <a class="inline-link" href="../data/quartz.bib" download>Download BibTeX <span aria-hidden="true">↓</span></a>
+        </section>
+        <section id="version-history" aria-labelledby="history-title">
+          <h2 id="history-title">Version history</h2>
+          <ol class="paper-history">
+            <li id="version-1-0">
+              <strong>Version 1.0</strong>
+              <time datetime="2026-12-09">9 December 2026</time>
+              <p>First citable version of the Bluetooth LE capture, aggregate replay, and receiver-bias analysis.</p>
+            </li>
+            <li>
+              <strong>Initial publication</strong>
+              <time datetime="2026-12-07">7 December 2026</time>
+              <p>Published the carrier-offset distribution and receiver-bias analysis. The aggregate capture replay was added later that day.</p>
+            </li>
+          </ol>
         </section>
       </div>
     </main>
